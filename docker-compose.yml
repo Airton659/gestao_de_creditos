@@ -1,0 +1,21 @@
+services:
+  gestao-de-creditos:
+    image: ghcr.io/airton659/gestao-de-creditos:latest
+    container_name: gestao-de-creditos
+    ports:
+      - "8002:8080"
+    volumes:
+      - ./data:/app/data
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:8080
+      - AppSettings__JwtSecret=${JWT_SECRET}
+      - AppSettings__DataDirectory=/app/data
+      - AppSettings__Totvs__Endpoint=${TOTVS_ENDPOINT}
+      - AppSettings__Database__Host=${DB_HOST}
+      - AppSettings__Database__Instance=${DB_INSTANCE}
+      - AppSettings__Database__Port=${DB_PORT}
+      - AppSettings__Database__Name=${DB_NAME}
+      - AppSettings__Database__User=${DB_USER}
+      - AppSettings__Database__Password=${DB_PASS}
+    restart: unless-stopped

@@ -1,0 +1,43 @@
+name: Non-Invasive Tests
+
+on:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 10.0.x
+    - name: Restore dependencies
+      run: dotnet restore Secretaria.Tests/Secretaria.Tests.csproj
+    - name: Build
+      run: dotnet build Secretaria.Tests/Secretaria.Tests.csproj --no-restore
+    - name: Test
+      run: dotnet test Secretaria.Tests/Secretaria.Tests.csproj --no-build --verbosity normal
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - name: Install dependencies
+      run: |
+        cd tests/frontend
+        npm install
+    - name: Start static server (wwwroot)
+      run: npx --yes serve wwwroot -l 3001 &
+    - name: Run Playwright tests
+      run: |
+        cd tests/frontend
+        npx playwright install --with-deps
+        npx playwright test
+      env:
+        PLAYWRIGHT_BASE_URL: http://localhost:3001

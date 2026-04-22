@@ -1,0 +1,2741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão de Créditos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Brand Colors */
+  --brand-primary:  #2B388F;
+  --brand-secondary: #7BC143;
+  --brand-dark:  #1A204D;
+  
+  /* Semantic Variables */
+  --bg:           #F4F7FA;
+  --surface:      #FFFFFF;
+  --surface2:     #E9EEF5;
+  --border:       #D1D9E6;
+  --accent:       var(--brand-primary);
+  --secondary:    var(--brand-secondary);
+  --gold:         #f7c44f;
+  --danger:       #f7654f;
+  --success:      var(--brand-secondary);
+  --text:         var(--brand-dark);
+  --text2:        #4A4A4A;
+  --text3:        #768396;
+  --mono:         'IBM Plex Mono', monospace;
+  --sans:         'IBM Plex Sans', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 52px;
+  background: var(--brand-primary);
+  border-bottom: 2px solid var(--brand-secondary);
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+.topbar-logo {
+  font-family: var(--sans);
+  font-weight: 800; font-size: 19px;
+  color: #fff;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.topbar-title {
+  font-weight: 600; font-size: 15px;
+  color: #fff;
+}
+.topbar-sub {
+  font-size: 12px; color: var(--text2);
+  padding: 2px 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.topbar-spacer { flex: 1; }
+.topbar-period-selector {
+  display: flex; align-items: center; gap: 8px;
+}
+.topbar-period-selector label {
+  font-size: 12px; color: var(--text2);
+}
+.topbar-period-selector select:focus { border-color: #fff; }
+.topbar-period-selector select option { background: #fff; color: var(--text); }
+.period-badge {
+  background: var(--secondary);
+  color: #fff;
+  font-family: var(--mono);
+  font-weight: 600; font-size: 13px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  min-width: 32px; text-align: center;
+}
+/* Correção global para selects no TopBar */
+.topbar select option { background: #fff !important; color: #333 !important; }
+.btn-reset {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all .15s;
+}
+.btn-reset:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+.btn-export {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all .15s;
+}
+.btn-export:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+
+/* ── LAYOUT ── */
+.main-layout {
+  display: flex;
+  padding-top: 52px;
+  min-height: 100vh;
+  gap: 0;
+}
+.panel-left {
+  flex: 0 0 65%;
+  padding: 24px 20px;
+  border-right: 1px solid var(--border);
+  min-height: calc(100vh - 52px);
+  background: var(--bg);
+}
+.panel-right {
+  flex: 0 0 35%;
+  padding: 20px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+}
+
+/* ── CARDS / BLOCKS ── */
+.block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.block-title {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .8px;
+  color: var(--text3);
+  margin-bottom: 12px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.card-title {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .8px;
+  color: var(--text2);
+  margin-bottom: 10px;
+}
+
+/* ── MENSALIDADE ROW ── */
+.mensalidade-row {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.mensalidade-row label {
+  font-size: 13px; color: var(--text2);
+}
+.mensalidade-input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 15px; font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 4px;
+  width: 140px;
+  outline: none;
+  transition: border-color .15s;
+}
+.mensalidade-input:focus { border-color: var(--accent); }
+.mensalidade-input:read-only {
+  opacity: .6; cursor: not-allowed;
+}
+.mensalidade-input.overridden {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.btn-reset-mens {
+  background: transparent;
+  border: 1px solid rgba(247,196,79,.3);
+  color: var(--gold);
+  font-size: 11px; padding: 3px 8px;
+  border-radius: 3px; cursor: pointer;
+  font-family: var(--sans);
+  transition: all .15s;
+}
+.btn-reset-mens:hover { background: rgba(247,196,79,.1); }
+.btn-outline-sm {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all .15s;
+}
+.btn-outline-sm:hover { border-color: var(--accent); color: var(--accent); background: rgba(102,161,249,0.05); }
+.mens-override-label {
+  font-size: 11px; color: var(--gold);
+}
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 12px; font-weight: 600;
+  letter-spacing: .5px;
+}
+.status-fechado { background: rgba(79,247,160,.12); color: var(--success); border: 1px solid rgba(79,247,160,.3); }
+.status-aberto  { background: rgba(247,101,79,.12);  color: var(--danger);  border: 1px solid rgba(247,101,79,.3); }
+.status-confirmado { background: rgba(79,142,247,.12); color: var(--accent); border: 1px solid rgba(79,142,247,.3); }
+
+/* ── LEGEND ── */
+.legend { display: flex; flex-wrap: wrap; gap: 8px; }
+.legend-item {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text2);
+}
+.legend-dot {
+  width: 10px; height: 10px; border-radius: 2px;
+}
+.legend-native   { background: var(--surface); border: 1px solid var(--border); }
+.legend-inactive { background: rgba(83,93,114,.2); border: 1px dashed var(--text3); }
+.legend-guest    { background: rgba(247,196,79,.1); border: 1px solid rgba(247,196,79,.3); }
+.legend-locked   { background: rgba(247,101,79,.1); border: 1px solid rgba(247,101,79,.3); }
+
+/* ── ALERT ── */
+.alert-locked {
+  background: rgba(247,101,79,.08);
+  border: 1px solid rgba(247,101,79,.25);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-size: 13px; color: var(--text);
+  display: flex; gap: 8px; align-items: flex-start;
+}
+.alert-locked-icon { color: var(--danger); flex-shrink: 0; }
+
+/* ── TABLE ── */
+.table-wrapper { overflow-x: auto; margin-bottom: 12px; }
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  text-align: left;
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: var(--text3);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+thead th.right { text-align: right; }
+tbody tr { border-bottom: 1px solid rgba(42,48,68,.5); transition: background .1s; }
+tbody tr:hover { background: rgba(255,255,255,.02); }
+tbody td { padding: 9px 10px; vertical-align: middle; }
+tbody td.right { text-align: right; font-family: var(--mono); }
+
+/* Row variants */
+.row-inactive { background: rgba(83,93,114,.06); }
+.row-inactive td { opacity: .55; }
+.row-inactive .disc-name { text-decoration: line-through; }
+.row-guest    { background: rgba(247,196,79,.05); }
+.row-locked   { background: rgba(247,101,79,.06); }
+.row-locked .vpc-value { color: var(--danger); font-weight: 600; }
+
+/* tfoot */
+tfoot tr { border-top: 2px solid var(--border); }
+tfoot td { padding: 10px 10px; font-weight: 600; }
+tfoot td.right { text-align: right; font-family: var(--mono); }
+
+/* ── TOGGLE ── */
+.toggle {
+  position: relative; width: 32px; height: 18px;
+  cursor: pointer;
+}
+.toggle input { display: none; }
+.toggle-track {
+  width: 32px; height: 18px;
+  background: var(--border);
+  border-radius: 9px;
+  position: absolute; top: 0; left: 0;
+  transition: background .2s;
+}
+.toggle input:checked + .toggle-track { background: var(--accent); }
+.toggle-knob {
+  position: absolute; top: 2px; left: 2px;
+  width: 14px; height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  transition: left .2s;
+  pointer-events: none;
+}
+.toggle input:checked ~ .toggle-knob { left: 16px; }
+.toggle.disabled { cursor: not-allowed; opacity: .4; }
+
+/* ── TAGS ── */
+.tag {
+  display: inline-block;
+  font-size: 10px; font-weight: 600;
+  padding: 2px 6px; border-radius: 3px;
+  letter-spacing: .3px; line-height: 1.4;
+  white-space: nowrap;
+}
+.tag-inactive { background: rgba(83,93,114,.3); color: var(--text2); }
+.tag-guest    { background: rgba(247,196,79,.2); color: var(--gold); border: 1px solid rgba(247,196,79,.3); }
+.tag-locked   { background: rgba(247,101,79,.2); color: var(--danger); border: 1px solid rgba(247,101,79,.3); }
+
+.disc-name { font-size: 13px; color: var(--text); }
+.disc-code { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 14px;
+  border-radius: 5px;
+  font-family: var(--sans);
+  font-size: 13px; font-weight: 500;
+  cursor: pointer; border: none;
+  transition: all .15s;
+  outline: none;
+}
+.btn-primary {
+  background: var(--accent); color: #fff;
+}
+.btn-primary:hover { background: #6fa3f9; }
+.btn-primary:disabled { background: var(--border); color: var(--text3); cursor: not-allowed; }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-confirm {
+  background: rgba(79,247,160,.12);
+  border: 1px solid rgba(79,247,160,.3);
+  color: var(--success);
+}
+.btn-confirm:hover { background: rgba(79,247,160,.2); }
+.btn-confirm:disabled { opacity: .4; cursor: not-allowed; }
+.btn-confirmed {
+  background: rgba(79,247,160,.08);
+  border: 1px solid rgba(79,247,160,.2);
+  color: var(--success);
+  cursor: pointer;
+}
+.btn-confirmed:hover { background: rgba(247,101,79,.1); border-color: var(--danger); color: var(--danger); }
+.btn-danger-sm {
+  background: transparent;
+  border: 1px solid rgba(247,101,79,.3);
+  color: var(--danger);
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all .15s;
+}
+.btn-danger-sm:hover { background: rgba(247,101,79,.1); }
+.btn-remove-guest {
+  background: transparent;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 14px;
+  transition: color .15s;
+}
+.btn-remove-guest:hover { color: var(--danger); }
+.action-row {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* ── RESUMO CARD ── */
+.resumo-table { width: 100%; }
+.resumo-table td { padding: 5px 0; font-size: 13px; }
+.resumo-table td:last-child { text-align: right; font-family: var(--mono); }
+.resumo-divider { border-top: 1px solid var(--border); }
+.resumo-divider td { padding-top: 8px !important; }
+.resumo-label { color: var(--text2); }
+.resumo-val-accent { color: var(--accent); font-weight: 600; }
+.resumo-val-success { color: var(--success); font-weight: 600; }
+.resumo-val-danger  { color: var(--danger); font-weight: 600; }
+
+/* ── PROGRESS BAR ── */
+.progress-wrap { margin: 12px 0 4px; }
+.progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); margin-bottom: 5px; }
+.progress-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width .3s;
+}
+.progress-fill.full { background: var(--success); }
+
+/* ── EMPRESTIMOS LIST ── */
+.emprestimo-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(42,48,68,.5);
+  font-size: 12px;
+}
+.emprestimo-item:last-child { border-bottom: none; }
+.emp-name { flex: 1; color: var(--text); }
+.emp-route {
+  color: var(--text2); font-family: var(--mono); font-size: 11px;
+  white-space: nowrap;
+}
+.emp-vpc { color: var(--danger); font-family: var(--mono); font-size: 11px; }
+.emp-empty { color: var(--text3); font-size: 12px; font-style: italic; }
+
+/* ── HISTORICO ── */
+.hist-item {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(42,48,68,.4);
+  font-size: 11px; color: var(--text2);
+}
+.hist-item:last-child { border-bottom: none; }
+.hist-ts { color: var(--text3); font-family: var(--mono); font-size: 10px; }
+.hist-empty { color: var(--text3); font-size: 12px; font-style: italic; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,.7);
+  align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  width: 560px; max-width: 95vw;
+  max-height: 85vh;
+  display: flex; flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+}
+.modal-header {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-header h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.modal-header p  { font-size: 12px; color: var(--text2); }
+.modal-body { padding: 16px 20px; overflow-y: auto; flex: 1; }
+.modal-footer {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 10px; justify-content: flex-end;
+}
+
+/* Modal disciplinas */
+.modal-period-group { margin-bottom: 16px; }
+.modal-period-title {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .6px;
+  color: var(--text3);
+  margin-bottom: 8px; padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-disc-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background .1s;
+  margin-bottom: 2px;
+}
+.modal-disc-item:hover.available { background: rgba(79,142,247,.08); }
+.modal-disc-item.unavailable { cursor: not-allowed; opacity: .6; }
+.modal-disc-item.already-added { cursor: default; opacity: .5; }
+.modal-disc-info { flex: 1; }
+.modal-disc-name { font-size: 13px; color: var(--text); }
+.modal-disc-code { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+.modal-disc-badge {
+  font-size: 10px; font-weight: 600;
+  padding: 2px 7px; border-radius: 3px;
+  white-space: nowrap;
+}
+.badge-available  { background: rgba(79,247,160,.15); color: var(--success); border: 1px solid rgba(79,247,160,.3); }
+.badge-locked-emp { background: rgba(247,101,79,.15);  color: var(--danger);  border: 1px solid rgba(247,101,79,.3); }
+.badge-added      { background: rgba(83,93,114,.2);    color: var(--text2); }
+
+/* Busca no modal */
+.modal-search {
+  position: sticky; top: 0; z-index: 10;
+  background: var(--surface);
+  padding: 0 0 12px;
+  margin-bottom: 4px;
+}
+.modal-search input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: 5px;
+  outline: none;
+  transition: border-color .15s;
+}
+.modal-search input:focus { border-color: var(--accent); }
+.modal-search input::placeholder { color: var(--text3); }
+.modal-disc-item.hidden { display: none; }
+.modal-group-empty { display: none; }
+.modal-group-empty.visible { display: block; }
+
+/* Confirmação modal */
+.confirm-section { margin-bottom: 14px; }
+.confirm-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+.confirm-row span:first-child { color: var(--text2); }
+.confirm-row span:last-child { font-family: var(--mono); font-weight: 600; }
+.confirm-divider { border-top: 1px solid var(--border); margin: 8px 0; }
+.confirm-guest-list { margin-top: 8px; }
+.confirm-guest-item { font-size: 12px; color: var(--text2); padding: 3px 0; }
+.confirm-guest-item strong { color: var(--text); }
+.confirm-warn {
+  background: rgba(43,56,143,0.06);
+  border: 1px solid rgba(43,56,143,0.2);
+  border-radius: 5px;
+  padding: 10px 12px;
+  font-size: 12px; color: var(--brand-primary);
+  margin-top: 12px;
+}
+
+/* ── ORDINAL SUFFIX ── */
+/* handled in JS */
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+/* ── SETUP SCREEN ── */
+#setupScreen {
+  position: fixed; inset: 0; z-index: 400;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.3s;
+}
+.setup-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 32px;
+  width: 400px; max-width: 90vw;
+  box-shadow: 0 10px 40px rgba(43,56,143,0.1);
+}
+.setup-card h2 { font-size: 20px; color: var(--brand-primary); margin-bottom: 8px; font-weight: 700; }
+.setup-card p { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+.setup-group { margin-bottom: 16px; }
+.setup-group label { display: block; font-size: 12px; color: var(--text3); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; }
+.setup-group select { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 6px; font-family: var(--sans); font-size: 14px; outline: none; cursor: pointer; }
+.setup-group select:focus { border-color: var(--accent); }
+.btn-start { width: 100%; background: var(--brand-secondary); color: #fff; border: none; border-radius: 6px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: all 0.2s; }
+.btn-start:hover { background: #8cd44d; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(123,193,67,0.3); }
+.btn-start:disabled { background: var(--border); color: var(--text3); cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* ── AUTH SCREEN ── */
+#authScreen {
+  position: fixed; inset: 0; z-index: 500;
+  background: #F8FAFC;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Inter', sans-serif;
+}
+.auth-card {
+  background: white;
+  border: 1px solid #F1F5F9;
+  border-radius: 32px;
+  padding: 40px;
+  width: 400px; max-width: 90vw;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.04);
+}
+.auth-card h2 { 
+  font-size: 14px; color: #94A3B8; margin-bottom: 32px; 
+  text-align: center; font-weight: 800; letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.auth-group { margin-bottom: 24px; position: relative; }
+.auth-group label { 
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10px; color: #94A3B8; margin-bottom: 8px; 
+  font-weight: 900; text-transform: uppercase; letter-spacing: 1px;
+}
+.auth-input-wrapper { position: relative; }
+.auth-input-icon {
+  position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+  color: #94A3B8; display: flex; align-items: center; pointer-events: none;
+}
+.auth-group input { 
+  width: 100%; background: #F8FAFC; border: none; 
+  color: #1E293B; padding: 12px 12px 12px 44px; border-radius: 12px; 
+  font-family: 'Inter', sans-serif; font-size: 14px; outline: none; 
+  height: 48px; transition: all 0.2s;
+}
+.auth-group input:focus { border: 2px solid #0000A0; background: #fff; }
+
+/* Tooltip */
+.tooltip-trigger {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: #E2E8F0; color: #64748B; font-size: 10px;
+  cursor: help; position: relative;
+}
+.tooltip-content {
+  visibility: hidden; position: absolute; bottom: 125%; left: 50%; transform: translateX(-50%);
+  background: #1E293B; color: #fff; padding: 6px 10px; border-radius: 6px;
+  font-size: 11px; white-space: nowrap; font-weight: 500;
+  opacity: 0; transition: opacity 0.2s; z-index: 10;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  text-transform: none; letter-spacing: 0;
+}
+.tooltip-content::after {
+  content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px;
+  border-width: 5px; border-style: solid; border-color: #1E293B transparent transparent transparent;
+}
+.tooltip-trigger:hover .tooltip-content { visibility: visible; opacity: 1; }
+
+.auth-error {
+  color: #EF4444; font-size: 13px; margin-top: 16px;
+  text-align: center; display: none; font-weight: 700;
+  background: #FEF2F2; border-radius: 12px; padding: 12px;
+}
+.auth-loading { 
+  color: #1E293B; font-size: 13px; margin-top: 16px; 
+  text-align: center; display: none; 
+  border: 1px solid rgba(0,0,160,0.1);
+  padding: 12px; border-radius: 12px;
+  background: rgba(0,0,160,0.03);
+  animation: pulse 1.5s infinite;
+}
+.auth-footer {
+  margin-top: 32px; text-align: center;
+  font-size: 11px; font-weight: 700; color: #94A3B8;
+}
+.btn-auth {
+  width: 100%; background: #0000A0; color: #fff; border: none; 
+  border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 900; 
+  cursor: pointer; margin-top: 8px; transition: all 0.2s;
+  height: 48px; letter-spacing: 1px; text-transform: uppercase;
+  box-shadow: 0 10px 15px -3px rgba(0,0,160,0.2);
+}
+.btn-auth:hover { transform: translateY(-1px); box-shadow: 0 20px 25px -5px rgba(0,0,160,0.2); opacity: 0.9; }
+.btn-auth:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+.user-profile {
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 12px; margin-right: 12px;
+  border-left: 1px solid var(--border);
+}
+.user-name { font-size: 12px; color: #fff; }
+.btn-logout { 
+  background: transparent; border: none; color: #fff; 
+  font-size: 11px; cursor: pointer; text-decoration: underline; 
+  opacity: 0.8;
+}
+.btn-logout:hover { opacity: 1; }
+
+.setup-footer-links {
+  margin-top: 30px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  text-align: center;
+}
+.setup-footer-links .btn-logout {
+  color: var(--danger);
+  text-decoration: none;
+  font-size: 13px;
+  opacity: 1;
+}
+.setup-footer-links .btn-logout:hover {
+  text-decoration: underline;
+}
+
+/* ── PRINT ── */
+@media print {
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  body { background: #fff !important; color: #000 !important; font-family: Arial, sans-serif; font-size: 10pt; }
+  .topbar, .panel-right, .action-row, .legend, #alertLocked, #confirmedBanner { display: none !important; }
+  .main-layout { padding-top: 0; display: block; }
+  .panel-left { border: none; padding: 0; width: 100%; }
+  .block { background: #fff !important; border: none !important; padding: 4px 0 !important; margin-bottom: 0 !important; }
+
+  #print-header { display: block !important; margin-bottom: 12pt; }
+  #print-header h1 { font-size: 14pt; font-weight: bold; margin-bottom: 2pt; }
+  #print-header p  { font-size: 9pt; color: #555; }
+
+  #print-all-periods { display: block !important; }
+  .print-period-section { page-break-inside: avoid; margin-bottom: 14pt; }
+  .print-period-title {
+    font-size: 11pt; font-weight: bold;
+    background: #1a3a6b !important; color: #fff !important;
+    padding: 3pt 6pt; margin-bottom: 0;
+  }
+  .print-table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+  .print-table th {
+    background: #dce6f1 !important; color: #000 !important;
+    padding: 2pt 4pt; border: 1px solid #aaa; text-align: left; font-weight: bold;
+  }
+  .print-table th.r, .print-table td.r { text-align: right; }
+  .print-table td { padding: 2pt 4pt; border: 1px solid #ccc; }
+  .print-table tr.row-nao-ofertada td { color: #999; }
+  .print-table tr.row-travada { background: #fce4e4 !important; }
+  .print-table tr.row-convidada { background: #fef9e7 !important; }
+  .print-table tr.row-total td { font-weight: bold; background: #eef2f7 !important; border-top: 2px solid #aaa; }
+  .print-vpc-aberto { color: #c00; font-weight: bold; }
+  .print-vpc-fechado { color: #006400; font-weight: bold; }
+
+  /* Ocultar elementos da tela normal durante impressão */
+  .main-layout > .panel-left > .block:not(#blockMensalidade) { display: none !important; }
+  #blockMensalidade { display: none !important; }
+  .table-wrapper, table#normalTable { display: none !important; }
+}
+#print-header    { display: none; }
+#print-all-periods { display: none; }
+
+/* ── PERIOD CONFIRMED BANNER ── */
+.period-confirmed-banner {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(79,247,160,.06);
+  border: 1px solid rgba(79,247,160,.2);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 13px; color: var(--success);
+}
+
+/* ── FABs e RESUMO GERAL ── */
+.fab {
+  position: fixed; bottom: 30px; right: 30px; z-index: 50;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5); padding: 12px 20px; font-size: 14px;
+  border-radius: 30px; display: flex; align-items: center; gap: 8px;
+  border: none; cursor: pointer;
+}
+#fabVoltar {
+  border: 1px solid var(--brand-primary) !important;
+  color: var(--brand-primary) !important;
+  background: var(--surface) !important;
+  font-weight: 600;
+}
+#fabVoltar:hover {
+  background: rgba(43,56,143,0.08) !important;
+}
+#resumoGeralLayout {
+  display: none; padding: 70px 40px 100px; min-height: 100vh;
+  background: var(--bg);
+}
+.resumo-header {
+  margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.resumo-header h2 { font-size: 20px; color: var(--text); margin-bottom: 4px; }
+.resumo-header p { font-size: 13px; color: var(--text2); }
+.resumo-blocks { display: flex; flex-direction: column; gap: 24px; }
+.btn-huge {
+  display: block; width: 100%; max-width: 400px; margin: 40px auto 0;
+  padding: 16px; font-size: 16px; border-radius: 8px; text-align: center;
+}
+
+/* CSS consolidado movido para o bloco principal de style */
+</style>
+</head>
+<body>
+
+<div id="authScreen">
+  <div class="auth-card">
+    <!-- LOGO -->
+    <div style="text-align:center; margin-bottom: 32px; display: flex; flex-direction: column; align-items: center;">
+      <!-- Substitua por sua logo: <img src="logo.png" alt="Logo" style="max-height: 64px; width: auto; margin-bottom: 16px; object-fit: contain;"> -->
+      <h2 style="margin-bottom: 0;">Gestão de Créditos</h2>
+    </div>
+
+    <!-- USUÁRIO -->
+    <div class="auth-group">
+      <label>
+        Usuário
+        <span class="tooltip-trigger">?
+          <span class="tooltip-content">Utilize seu usuário e senha do TOTVS RM</span>
+        </span>
+      </label>
+      <div class="auth-input-wrapper">
+        <div class="auth-input-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        </div>
+        <input type="text" id="authUsername" placeholder="Digite seu usuário..." autocomplete="username">
+      </div>
+    </div>
+
+    <!-- SENHA -->
+    <div class="auth-group">
+      <label>Senha</label>
+      <div class="auth-input-wrapper">
+        <div class="auth-input-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        </div>
+        <input type="password" id="authPassword" placeholder="Sua senha secreta" onkeydown="if(event.key==='Enter') handleLogin()" autocomplete="current-password">
+      </div>
+    </div>
+
+    <button id="btnEntrar" class="btn-auth" onclick="handleLogin()">Acessar Sistema</button>
+
+    <div id="authError" class="auth-error">Usuário ou senha incorretos.</div>
+    <div id="authLoading" class="auth-loading">
+      <strong>Validando credenciais...</strong><br>
+      <span style="font-size:11px; opacity: 0.8;">Acessando WebService TOTVS RM</span>
+    </div>
+
+    <div class="auth-footer">
+      Dúvidas? Procure o suporte de TI.
+    </div>
+  </div>
+</div>
+
+<div id="setupScreen">
+  <div class="setup-card">
+    <h2>Gestão de Créditos</h2>
+    <p>Selecione o curso e a matriz curricular para iniciar o planejamento.</p>
+    <div class="setup-group">
+      <label>Período Letivo</label>
+      <select id="setupSelPeriodoLetivo">
+        <option value="" disabled selected>Carregando períodos...</option>
+      </select>
+    </div>
+    <div class="setup-group">
+      <label>Curso</label>
+      <select id="setupSelCurso" disabled>
+        <option value="" disabled selected>Selecione um período primeiro</option>
+      </select>
+    </div>
+    <div class="setup-group">
+      <label>Matriz Curricular</label>
+      <select id="setupSelMatriz" disabled>
+        <option value="" disabled selected>Selecione um curso primeiro</option>
+      </select>
+    </div>
+    <button id="btnIniciarApp" class="btn-start" disabled onclick="iniciarSistema()">Acessar Grade</button>
+    <div class="setup-footer-links">
+      <button class="btn-logout" onclick="logout()" style="font-size: 13px;">✕ Sair do Sistema / Trocar de Usuário</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">GC</div>
+  <span class="topbar-title">· Gestão de Créditos</span>
+  <div class="topbar-spacer"></div>
+  <div class="user-profile">
+    <span class="user-name" id="displayUserName">...</span>
+    <button class="btn-logout" onclick="logout()">Sair</button>
+  </div>
+  <select id="selCurso" style="display:none"></select>
+  <button class="btn-reset" onclick="voltarSetup()" title="Trocar curso / matriz">⇐ Trocar Curso</button>
+  <div class="topbar-period-selector">
+    <label>Período:</label>
+    <select id="selPeriodo"></select>
+    <span class="period-badge" id="periodBadge">P1</span>
+  </div>
+  <div style="display:flex;gap:6px">
+    <button class="btn-export" onclick="exportXLSX()" title="Exportar Excel">⬇ XLSX</button>
+    <button class="btn-export" onclick="exportPDF()"  title="Exportar PDF">⬇ PDF</button>
+    <button class="btn-reset"  onclick="resetState()">⟳ Reset</button>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div class="main-layout">
+
+  <!-- LEFT PANEL -->
+  <div class="panel-left">
+
+    <!-- Mensalidade -->
+    <div class="block" id="blockMensalidade">
+      <div class="block-title">Configuração do Período</div>
+      <div class="mensalidade-row">
+        <label>Valor da mensalidade:</label>
+        <input type="text" class="mensalidade-input" id="inputMensalidade" value="R$ 1.316,43">
+        <button class="btn btn-outline-sm" id="btnAplicarTodos" onclick="aplicarMensalidadeGlobal()" title="Aplicar este valor a todos os períodos não confirmados">Aplicar a todos</button>
+        <span class="status-badge" id="statusBadge">—</span>
+        <span class="mens-override-label" id="overrideLabel" style="display:none">✦ Valor personalizado</span>
+        <button class="btn-reset-mens" id="btnResetMens" style="display:none" onclick="resetMensalidade()">↺ Usar padrão</button>
+      </div>
+    </div>
+
+    <!-- Alert locked (shown conditionally) -->
+    <div id="alertLocked" class="alert-locked" style="display:none">
+      <span class="alert-locked-icon">🔒</span>
+      <div id="alertLockedText"></div>
+    </div>
+
+    <!-- Period confirmed banner -->
+    <div id="confirmedBanner" class="period-confirmed-banner" style="display:none">
+      <span>✓</span>
+      <span id="confirmedBannerText"></span>
+    </div>
+
+    <!-- Legenda -->
+    <div class="block" style="padding:12px 16px">
+      <div class="block-title">Legenda</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot legend-native"></div> Nativa ofertada</div>
+        <div class="legend-item"><div class="legend-dot legend-inactive"></div> Não ofertada</div>
+        <div class="legend-item"><div class="legend-dot legend-guest"></div> Convidada de outro período</div>
+        <div class="legend-item"><div class="legend-dot legend-locked"></div> Travada — emprestada a outro período</div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="block" style="padding:0; overflow:hidden;">
+      <div style="background:var(--surface); padding:8px 16px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:600; font-size:11px; text-transform:uppercase; color:var(--text2); letter-spacing:.8px;">Disciplinas Oferecidas</span>
+        <button class="btn-outline-sm" id="btnDesmarcarTodas" onclick="desmarcarTodasNativas()" title="Desmarcar todas as disciplinas nativas do período atual">Desmarcar Todas</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px">On</th>
+              <th>Disciplina</th>
+              <th class="right" style="width:52px">C.H.</th>
+              <th class="right" style="width:72px">Créd.</th>
+              <th class="right" style="width:130px">Val./Créd.</th>
+              <th class="right" style="width:120px">Total</th>
+              <th style="width:44px"></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyDiscs"></tbody>
+          <tfoot id="tfootTotal"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="action-row" id="actionRow">
+      <button class="btn btn-outline" id="btnAddGuest" onclick="openModalGuest()">+ Usar disciplina de outro período</button>
+      <button class="btn btn-confirm" id="btnConfirmar" onclick="openModalConfirm()" disabled>Salvar e Confirmar VPC do Período</button>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="panel-right">
+
+    <!-- Resumo -->
+    <div class="card">
+      <div class="card-title">Resumo do Cálculo</div>
+      <table class="resumo-table" id="resumoTable">
+        <tr><td class="resumo-label">Mensalidade definida:</td><td>—</td></tr>
+        <tr><td class="resumo-label">Créditos ofertados:</td><td>—</td></tr>
+        <tr class="resumo-divider">
+          <td class="resumo-label">Créditos travados:</td><td>—</td>
+        </tr>
+        <tr><td class="resumo-label">Valor travado:</td><td>—</td></tr>
+        <tr class="resumo-divider">
+          <td class="resumo-label">Créditos livres:</td><td>—</td>
+        </tr>
+        <tr><td class="resumo-label">VPC calculado:</td><td>—</td></tr>
+        <tr class="resumo-divider">
+          <td class="resumo-label">Total calculado:</td><td>—</td>
+        </tr>
+        <tr><td class="resumo-label">Diferença:</td><td>—</td></tr>
+      </table>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Cobertura da mensalidade</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Emprestimos ativos -->
+    <div class="card">
+      <div class="card-title">Empréstimos Ativos</div>
+      <div id="emprestimosList"></div>
+    </div>
+
+    <!-- Historico -->
+    <div class="card">
+      <div class="card-title">Histórico de Operações</div>
+      <div id="historicoList"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PRINT VIEW (visível apenas ao imprimir) -->
+<div id="print-header">
+  <h1 id="print-title"></h1>
+  <p id="print-subtitle"></p>
+</div>
+<div id="print-all-periods"></div>
+
+<!-- MODAL: Usar disciplina de outro período -->
+<div class="modal-overlay" id="modalGuest">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Usar disciplina de outro período</h2>
+      <p>O VPC desta disciplina será definido por este período ao confirmar.</p>
+    </div>
+    <div class="modal-body" id="modalGuestBody">
+      <div class="modal-search">
+        <input type="text" id="modalSearchInput" placeholder="Buscar por nome ou código..." oninput="filtrarModalDiscs(this.value)">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModalGuest()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Confirmar VPC -->
+<div class="modal-overlay" id="modalConfirm">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalConfirmTitle">Confirmar VPC do Período</h2>
+    </div>
+    <div class="modal-body" id="modalConfirmBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModalConfirm()">Cancelar</button>
+      <button class="btn btn-primary" onclick="executarConfirmacao()">Confirmar e Salvar</button>
+    </div>
+  </div>
+</div>
+
+<button id="fabResumo" class="btn btn-primary fab" style="display:none;" onclick="abrirResumoGeral()">📄 Visualizar Resumo Geral</button>
+<button id="fabVoltar" class="btn btn-outline fab" style="display:none; right: auto; left: 30px;" onclick="fecharResumoGeral()">↩ Voltar para Edição</button>
+
+<div id="resumoGeralLayout">
+  <div class="resumo-header">
+    <h2 id="resumoTitle">Resumo Geral da Matriz</h2>
+    <p>Confira todas as disciplinas e seus respectivos valores de crédito calculados antes de integrar com o RM.</p>
+  </div>
+  <div class="resumo-blocks" id="resumoContentBlocks"></div>
+  <button id="btnIntegrarRM" class="btn btn-confirm btn-huge" onclick="prepararIntegracao()">✓ Confirmar e Integrar com RM</button>
+</div>
+
+<!-- MODAL: Confirmação RM -->
+<div class="modal-overlay" id="modalIntegracaoRM">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Confirmação de Integração — TOTVS RM</h2>
+    </div>
+    <div class="modal-body">
+      <div id="modalRepeatWarning" style="display:none; background:rgba(239,68,68,0.1); border:2px solid var(--danger); border-radius:8px; padding:16px; margin-bottom:20px; text-align:center;">
+        <div style="font-size:32px; margin-bottom:10px;">🛑</div>
+        <strong style="color:var(--danger); font-size:18px; text-transform:uppercase;">Atenção: Integração já Realizada!</strong>
+        <p style="color:var(--text); font-size:14px; margin-top:10px; line-height:1.5;">
+          Este curso já foi integrado ao RM anteriormente. Se você prosseguir, <strong>TODOS</strong> os valores de crédito atuais no TOTVS RM serão substituídos pelos novos valores calculados.
+        </p>
+      </div>
+      <div class="confirm-warn" style="font-size: 14px;">
+        ⚠ <strong>Atenção:</strong> Esta alteração entrará em vigor imediatamente para todas as disciplinas ofertadas no banco de dados do TOTVS RM Educacional.
+        <br><br>Você tem certeza que conferiu todos os períodos e os valores de crédito na tela de resumo?
+      </div>
+      
+      <!-- Progress Bar -->
+      <div id="progressRMContainer" style="display:none; margin-top:20px;">
+        <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:12px; color:var(--text2)">
+          <span id="progressRMText">Iniciando integração...</span>
+          <span id="progressRMPct">0%</span>
+        </div>
+        <div class="progress-bg" style="height:10px;">
+          <div id="progressRMFill" class="progress-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fecharModalIntegracao()">Cancelar</button>
+      <button class="btn btn-primary" onclick="executarIntegracaoRM()" id="btnExecutarRM">Sim, Confirmar e Enviar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Resultado da Integração -->
+<div class="modal-overlay" id="modalResultRM">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalResultTitle">Resultado da Integração</h2>
+    </div>
+    <div class="modal-body" style="text-align:center; padding: 20px;">
+      <div id="modalResultIcon" style="font-size: 48px; margin-bottom: 16px;"></div>
+      <div id="modalResultText" style="font-size: 14px; color: var(--text);"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="fecharModalResultRM()" id="btnModalResultClose">Entendido</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DADOS DAS MATRIZES (carregados via API)
+// ─────────────────────────────────────────────
+let CURSOS = [];
+let MATRIZ = null;
+let CODPERLET_SELECIONADO = '';
+
+// ─────────────────────────────────────────────
+// ESTADO GLOBAL
+// ─────────────────────────────────────────────
+const STATE = {
+  mensalidade: 0,
+  emprestimos: {},
+  periodos: {},
+  historico: [],
+  currentPeriodo: 1,
+  currentCursoIdx: 0,
+  dataIntegracao: null,
+};
+
+// ─────────────────────────────────────────────
+// PERSISTÊNCIA
+// ─────────────────────────────────────────────
+function storageKey() {
+  return 'gestao_creditos_' + MATRIZ.codigo;
+}
+
+async function saveState() {
+  if (!MATRIZ) return;
+  try {
+    await fetch('/api/estado/' + MATRIZ.codigo, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        emprestimos: STATE.emprestimos,
+        periodos:    STATE.periodos,
+        historico:   STATE.historico,
+        mensalidade: STATE.mensalidade,
+        dataIntegracao: STATE.dataIntegracao,
+      })
+    });
+  } catch (e) { console.error('saveState error', e); }
+}
+
+async function loadState() {
+  if (!MATRIZ) return;
+  try {
+    const saved = await fetch('/api/estado/' + MATRIZ.codigo).then(r => r.json());
+    if (saved && Object.keys(saved).length > 0) {
+      STATE.emprestimos = saved.emprestimos || {};
+      STATE.periodos    = saved.periodos    || {};
+      STATE.historico   = saved.historico   || [];
+      STATE.mensalidade = saved.mensalidade ?? MATRIZ.mensalidade;
+      STATE.dataIntegracao = saved.dataIntegracao || null;
+    } else {
+      STATE.emprestimos = {};
+      STATE.periodos    = {};
+      STATE.historico   = [];
+      STATE.mensalidade = MATRIZ.mensalidade;
+      STATE.dataIntegracao = null;
+    }
+  } catch(e) { 
+    console.error('loadState error', e);
+  }
+}
+
+async function resetState() {
+  if (!confirm('Tem certeza que deseja resetar o estado deste curso? Todos os empréstimos e confirmações serão apagados.')) return;
+  try {
+    await fetch('/api/estado/' + MATRIZ.codigo, { method: 'DELETE' });
+    location.reload();
+  } catch (e) {
+    alert('Erro ao resetar estado no servidor.');
+  }
+}
+
+// ─────────────────────────────────────────────
+// UTILITÁRIOS
+// ─────────────────────────────────────────────
+function brl(v) {
+  return v.toLocaleString('pt-BR', { style:'currency', currency:'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function getPeriodName(n, cursoTarget = MATRIZ) {
+  if (n === 0) return 'Eletivas / Outros Cursos';
+  const periodos = cursoTarget.periodos[n];
+  if (periodos && periodos.length > 0 && periodos[0].nome_periodo) {
+    return periodos[0].nome_periodo;
+  }
+  return n + 'º Período';
+}
+
+function ordinal(n) {
+  if (n === 0) return 'Eletivas / Outros Cursos';
+  return n + 'º';
+}
+
+// Busca em todos os cursos — retorna { disc, periodo, curso }
+function encontrarDisciplina(cod) {
+  // Prioriza o curso atual para evitar pegar chaves de outros cursos que possam ter o mesmo código
+  if (MATRIZ) {
+    for (const [per, discs] of Object.entries(MATRIZ.periodos)) {
+      const d = discs.find(d => d.cod === cod);
+      if (d) return { disc: d, periodo: parseInt(per), curso: MATRIZ };
+    }
+  }
+
+  // Se não achou na matriz atual, busca nos outros cursos (Cross-Course)
+  for (const curso of CURSOS) {
+    if (MATRIZ && curso.codigo === MATRIZ.codigo) continue; // Já buscou acima
+    for (const [per, discs] of Object.entries(curso.periodos)) {
+      const d = discs.find(d => d.cod === cod);
+      if (d) return { disc: d, periodo: parseInt(per), curso };
+    }
+  }
+  return null;
+}
+
+// Wrapper compatível — busca só no curso ativo
+function encontrarPeriodoOrigem(cod) {
+  const res = encontrarDisciplina(cod);
+  return res ? res.periodo : null;
+}
+
+function getConfigPeriodo(num) {
+  if (!STATE.periodos[num]) {
+    STATE.periodos[num] = {
+      mensalidadeOverride: null,
+      naoOfertadas: [],
+      convidadas: [],
+      confirmado: false,
+      vpc: null,
+      dataConfirmacao: null,
+    };
+  }
+  return STATE.periodos[num];
+}
+
+function getMensalidadePeriodo(num) {
+  const cfg = getConfigPeriodo(num);
+  return cfg.mensalidadeOverride != null ? cfg.mensalidadeOverride : STATE.mensalidade;
+}
+
+function resetMensalidade() {
+  const p   = STATE.currentPeriodo;
+  const cfg = getConfigPeriodo(p);
+  cfg.mensalidadeOverride = null;
+  saveState();
+  render();
+}
+
+function ajustarMensalidadeAoCalculo() {
+  const p    = STATE.currentPeriodo;
+  const cfg  = getConfigPeriodo(p);
+  const mens = getMensalidadePeriodo(p);
+  const calc = calcularPeriodo(p, mens);
+  cfg.mensalidadeOverride = parseFloat(calc.totalCalc.toFixed(2));
+  saveState();
+  render();
+}
+
+function aplicarMensalidadeGlobal() {
+  const currentVal = getMensalidadePeriodo(STATE.currentPeriodo);
+  if (!confirm(`Deseja aplicar o valor de ${brl(currentVal)} a todos os períodos não confirmados?`)) return;
+  
+  STATE.mensalidade = currentVal;
+  // Limpa overrides de todos os períodos para que usem a mensalidade global
+  const periodos = Object.keys(MATRIZ.periodos).map(Number);
+  periodos.forEach(p => {
+    const cfg = getConfigPeriodo(p);
+    if (!cfg.confirmado) {
+      cfg.mensalidadeOverride = null;
+    }
+  });
+  
+  saveState();
+  render();
+}
+
+function desmarcarTodasNativas() {
+  const p = STATE.currentPeriodo;
+  const cfg = getConfigPeriodo(p);
+  const nativas = MATRIZ.periodos[p] || [];
+  
+  nativas.forEach(d => {
+    // Só desmarca se não estiver travada por empréstimo
+    const isLocked = !!STATE.emprestimos[d.cod];
+    if (!isLocked && !cfg.naoOfertadas.includes(d.cod)) {
+      cfg.naoOfertadas.push(d.cod);
+    }
+  });
+  
+  saveState();
+  render();
+}
+
+// ─────────────────────────────────────────────
+// SELETORES DINÂMICOS
+// ─────────────────────────────────────────────
+function populateCursoSelector() {
+  const sel = document.getElementById('selCurso');
+  sel.innerHTML = CURSOS.map((c, i) =>
+    `<option value="${i}">${c.curso} · ${c.codigo.replace('_','').replace('-','/')}</option>`
+  ).join('');
+  sel.value = STATE.currentCursoIdx;
+}
+
+function populatePeriodoSelector() {
+  const sel = document.getElementById('selPeriodo');
+  const periodos = Object.keys(MATRIZ.periodos).map(Number)
+    .sort((a, b) => { if (a === 0) return 1; if (b === 0) return -1; return a - b; });
+  sel.innerHTML = periodos.map(p => {
+    const cfg = getConfigPeriodo(p);
+    const status = cfg.confirmado ? ' 🟢' : '';
+    return `<option value="${p}">${getPeriodName(p)}${status}</option>`;
+  }).join('');
+  sel.value = STATE.currentPeriodo;
+}
+
+function trocarCurso(idx) {
+  saveState();
+  MATRIZ = CURSOS[idx];
+  STATE.currentCursoIdx = idx;
+  loadState();
+  // Período padrão = primeiro período não-zero, ou 0 se só houver zero
+  const periodos = Object.keys(MATRIZ.periodos).map(Number)
+    .sort((a, b) => { if (a === 0) return 1; if (b === 0) return -1; return a - b; });
+  STATE.currentPeriodo = periodos[0] ?? 0;
+  populateCursoSelector();
+  populatePeriodoSelector();
+  render();
+}
+
+// ─────────────────────────────────────────────
+// CÁLCULO CENTRAL
+// ─────────────────────────────────────────────
+function calcularPeriodo(periodoNum, mensalidade) {
+  const discNativas = MATRIZ.periodos[periodoNum];
+  const configPer   = getConfigPeriodo(periodoNum);
+
+  const disciplinas = [
+    ...discNativas.map(d => {
+      const isLocked = !!STATE.emprestimos[d.cod];
+      return {
+        ...d,
+        ofertada:      isLocked || !configPer.naoOfertadas.includes(d.cod),
+        isGuest:       false,
+        periodoOrigem: periodoNum,
+        isLocked,
+        lockedVpc:     STATE.emprestimos[d.cod]?.vpc ?? null,
+        lockedPor:     STATE.emprestimos[d.cod]?.periodoUsou ?? null,
+      };
+    }),
+    ...configPer.convidadas.map(cod => {
+      const found = encontrarDisciplina(cod);
+      if (!found) return null;
+      const { disc, periodo: per, curso: cursoOrigem } = found;
+      const isCrossCourse = cursoOrigem.codigo !== MATRIZ.codigo;
+      const lock = STATE.emprestimos[cod];
+      const origemCfg = STATE.periodos[per];
+      const lockedByOrigin = !lock && !isCrossCourse && origemCfg?.confirmado;
+      return {
+        ...disc,
+        ofertada:      true,
+        isGuest:       true,
+        periodoOrigem: per,
+        cursoOrigem:   cursoOrigem.curso,
+        isCrossCourse,
+        isLocked:      !!lock || !!lockedByOrigin,
+        lockedVpc:     lock?.vpc ?? (lockedByOrigin ? origemCfg.vpc : null),
+        lockedPor:     lock?.periodoUsou ?? (lockedByOrigin ? per : null),
+      };
+    }).filter(Boolean),
+  ];
+
+  const ofertadas   = disciplinas.filter(d => d.ofertada);
+  const travadas    = ofertadas.filter(d => d.isLocked);
+  const livres      = ofertadas.filter(d => !d.isLocked);
+  const credLivres  = livres.reduce((s, d) => s + d.cred_m, 0);
+  const credTravado = travadas.reduce((s, d) => s + d.cred_m, 0);
+  const valTravado  = Math.round(travadas.reduce((s, d) => s + d.lockedVpc * d.cred_m, 0) * 100) / 100;
+  const saldoLivre  = Math.round((mensalidade - valTravado) * 100) / 100;
+
+  const rawVpc  = credLivres > 0 ? saldoLivre / credLivres : 0;
+  const baseVpc = credLivres > 0 ? Math.ceil(rawVpc * 100) / 100 : 0;
+  let excessoCents = credLivres > 0 ? Math.round((baseVpc * credLivres - saldoLivre) * 100) : 0;
+
+  // Lógica de ajuste fino 3.1: Escalar para suportar créditos fracionários (ex: 0.5)
+  // Multiplicamos por 100 para trabalhar com "micro-centavos" e evitar erros de float.
+  const adjs = {}; // id -> num de centavos a subtrair do baseVpc
+  if (excessoCents > 0 && credLivres > 0) {
+    const SCALE = 100;
+    const targetScaled = Math.round((baseVpc * credLivres - saldoLivre) * 100 * SCALE);
+    const alvos = livres.map(d => ({ id: d.cod, creditsScaled: Math.round(d.cred_m * SCALE) }));
+    
+    // DP simples (0/1-ish)
+    const dp = new Array(targetScaled + 1).fill(Infinity);
+    const parent = new Array(targetScaled + 1).fill(null);
+    dp[0] = 0;
+
+    for (let s = 0; s <= targetScaled; s++) {
+      if (dp[s] === Infinity) continue;
+      for (const a of alvos) {
+        if (s + a.creditsScaled <= targetScaled) {
+          if (dp[s] + 1 < dp[s + a.creditsScaled]) {
+            dp[s + a.creditsScaled] = dp[s] + 1;
+            parent[s + a.creditsScaled] = { prev: s, id: a.id };
+          }
+        }
+      }
+    }
+
+    let curr = targetScaled;
+    if (dp[curr] === Infinity) {
+      // Fallback: Unbounded Knapsack (ajuste de múltiplos centavos por disciplina)
+      const dpU = new Array(targetScaled + 1).fill(Infinity);
+      const parentU = new Array(targetScaled + 1).fill(null);
+      dpU[0] = 0;
+      for (const a of alvos) {
+        for (let s = a.creditsScaled; s <= targetScaled; s++) {
+          if (dpU[s - a.creditsScaled] + 1 < dpU[s]) {
+            dpU[s] = dpU[s - a.creditsScaled] + 1;
+            parentU[s] = { prev: s - a.creditsScaled, id: a.id };
+          }
+        }
+      }
+      curr = targetScaled;
+      while (curr > 0 && dpU[curr] === Infinity) curr--;
+      let temp = curr;
+      while (temp > 0 && parentU[temp]) {
+        const p = parentU[temp];
+        adjs[p.id] = (adjs[p.id] || 0) + 1;
+        temp = p.prev;
+      }
+    } else {
+      while (curr > 0 && parent[curr]) {
+        const p = parent[curr];
+        adjs[p.id] = (adjs[p.id] || 0) + 1;
+        curr = p.prev;
+      }
+    }
+  }
+
+  livres.forEach(d => {
+    const diff = (adjs[d.cod] || 0) * 0.01;
+    d.vpcCalc = Math.round((baseVpc - diff) * 100) / 100;
+  });
+
+  travadas.forEach(d => { d.vpcCalc = d.lockedVpc; });
+  disciplinas.filter(d => !d.ofertada).forEach(d => { d.vpcCalc = 0; });
+
+  const vpc       = baseVpc; // usado no badge de confirmação
+  const credTotal = ofertadas.reduce((s, d) => s + d.cred_m, 0);
+  // Se não houver nada ofertado, o total é 0. Se houver, calcula.
+  const totalCalc = credTotal > 0 ? (Math.round(ofertadas.reduce((s, d) => s + d.vpcCalc * d.cred_m, 0) * 100) / 100) : 0;
+  const delta     = Math.abs(totalCalc - (credTotal > 0 ? mensalidade : 0));
+  const fechado   = (credTotal === 0) || (delta < 0.001); 
+
+  console.log(`[P${periodoNum}] m=${mensalidade} vpc=${vpc} total=${totalCalc} delta=${delta} fechado=${fechado}`);
+  return { disciplinas, vpc, credTotal, credLivres, credTravado, valTravado, totalCalc, delta, fechado };
+}
+
+// ─────────────────────────────────────────────
+// CONFIRMAÇÃO
+// ─────────────────────────────────────────────
+function confirmarVPC(periodoNum, vpc) {
+  const config = getConfigPeriodo(periodoNum);
+
+  config.convidadas.forEach(cod => {
+    // Se já existe empréstimo: apenas registra este período como afetado
+    if (STATE.emprestimos[cod]) {
+      const emp = STATE.emprestimos[cod];
+      if (!emp.periodosAfetados) emp.periodosAfetados = [];
+      if (!emp.periodosAfetados.includes(periodoNum))
+        emp.periodosAfetados.push(periodoNum);
+      return;
+    }
+    // Não registrar se a disciplina veio travada pelo próprio período de origem
+    const found = encontrarDisciplina(cod);
+    if (!found) return;
+    const { disc, periodo: per } = found;
+    const origemCfg = STATE.periodos[per];
+    if (origemCfg?.confirmado) return;
+
+    STATE.emprestimos[cod] = {
+      cod,
+      nome:            disc.nome,
+      cred_m:          disc.cred_m,
+      periodoOrigem:   per,
+      periodoUsou:     periodoNum,
+      periodosAfetados: [],
+      vpc:             parseFloat(vpc.toFixed(4)),
+      dataConfirmacao: new Date().toISOString(),
+    };
+  });
+
+  STATE.periodos[periodoNum] = {
+    ...config,
+    confirmado: true,
+    vpc: parseFloat(vpc.toFixed(4)),
+    dataConfirmacao: new Date().toISOString(),
+  };
+
+  STATE.historico.unshift({
+    tipo: 'CONFIRMACAO',
+    periodo: periodoNum,
+    vpc: parseFloat(vpc.toFixed(4)),
+    convidadas: [...config.convidadas],
+    ts: new Date().toISOString(),
+  });
+
+  saveState();
+}
+
+function desfazerConfirmacao(periodoNum) {
+  const config = getConfigPeriodo(periodoNum);
+  if (!config.confirmado) return;
+
+  // Remover ou desregistrar empréstimos ligados a este período
+  config.convidadas.forEach(cod => {
+    const emp = STATE.emprestimos[cod];
+    if (!emp) return;
+    if (emp.periodoUsou === periodoNum) {
+      delete STATE.emprestimos[cod];
+    } else {
+      // Era apenas um período afetado — remover da lista
+      emp.periodosAfetados = (emp.periodosAfetados || []).filter(p => p !== periodoNum);
+    }
+  });
+
+  STATE.periodos[periodoNum] = {
+    ...config,
+    confirmado: false,
+    vpc: null,
+    dataConfirmacao: null,
+  };
+
+  STATE.historico.unshift({
+    tipo: 'DESFAZER',
+    periodo: periodoNum,
+    ts: new Date().toISOString(),
+  });
+
+  saveState();
+  render();
+}
+
+function desfazerEmprestimo(cod) {
+  const emp = STATE.emprestimos[cod];
+  if (!emp) return;
+  // Só pode desfazer se o período que usou não está confirmado
+  const cfgUsou = getConfigPeriodo(emp.periodoUsou);
+  if (cfgUsou.confirmado) {
+    alert(`Não é possível desfazer: o ${ordinal(emp.periodoUsou)} Período está confirmado. Desfaça a confirmação daquele período primeiro.`);
+    return;
+  }
+  delete STATE.emprestimos[cod];
+
+  STATE.historico.unshift({
+    tipo: 'DESFAZER_EMPRESTIMO',
+    cod,
+    nome: emp.nome,
+    periodoOrigem: emp.periodoOrigem,
+    periodoUsou: emp.periodoUsou,
+    ts: new Date().toISOString(),
+  });
+
+  saveState();
+  render();
+}
+
+// ─────────────────────────────────────────────
+// RENDER PRINCIPAL
+// ─────────────────────────────────────────────
+function render() {
+  const p   = STATE.currentPeriodo;
+  const cfg = getConfigPeriodo(p);
+
+  // Sincronizar mensalidade com input
+  const inputMens = document.getElementById('inputMensalidade');
+  const mens = getMensalidadePeriodo(p);
+
+  if (!document.activeElement || document.activeElement !== inputMens) {
+    inputMens.value = brl(mens).replace('R$\u00a0','R$ ');
+  }
+
+  const calc = calcularPeriodo(p, mens);
+
+  // Topbar badge e seletores
+  populatePeriodoSelector();
+  document.getElementById('periodBadge').textContent = p === 0 ? 'EL' : 'P' + p;
+  document.getElementById('selPeriodo').value = p;
+  document.getElementById('selCurso').value = STATE.currentCursoIdx;
+
+  // Mensalidade readonly se confirmado
+  inputMens.readOnly = cfg.confirmado;
+
+  // Indicador de override de mensalidade
+  const isOverridden = cfg.mensalidadeOverride != null;
+  inputMens.classList.toggle('overridden', isOverridden && !cfg.confirmado);
+  const resetMensEl = document.getElementById('btnResetMens');
+  if (resetMensEl) {
+    resetMensEl.style.display = (isOverridden && !cfg.confirmado) ? 'inline-flex' : 'none';
+  }
+  const overrideLabelEl = document.getElementById('overrideLabel');
+  if (overrideLabelEl) {
+    overrideLabelEl.style.display = (isOverridden && !cfg.confirmado) ? 'inline' : 'none';
+  }
+
+  // Status badge
+  const statusBadge = document.getElementById('statusBadge');
+  if (cfg.confirmado) {
+    statusBadge.className = 'status-badge status-confirmado';
+    statusBadge.textContent = 'CONFIRMADO';
+  } else if (calc.fechado) {
+    statusBadge.className = 'status-badge status-fechado';
+    statusBadge.textContent = 'FECHADO';
+  } else {
+    statusBadge.className = 'status-badge status-aberto';
+    statusBadge.textContent = 'ABERTO';
+  }
+
+  // Alert locked
+  const locked = calc.disciplinas.filter(d => d.ofertada && d.isLocked);
+  const alertEl = document.getElementById('alertLocked');
+  if (locked.length > 0) {
+    alertEl.style.display = 'flex';
+    const items = locked.map(d => `<strong>${d.nome}</strong> (VPC definido pelo ${ordinal(d.lockedPor)} Período)`).join('; ');
+    document.getElementById('alertLockedText').innerHTML =
+      `<strong>🔒 ${locked.length} disciplina${locked.length>1?'s':''} com VPC travado por outro período:</strong> ${items}`;
+  } else {
+    alertEl.style.display = 'none';
+  }
+
+  // Confirmed banner
+  const bannerEl = document.getElementById('confirmedBanner');
+  if (cfg.confirmado) {
+    bannerEl.style.display = 'flex';
+    document.getElementById('confirmedBannerText').textContent =
+      `${ordinal(p)} Período confirmado em ${new Date(cfg.dataConfirmacao).toLocaleString('pt-BR')} · VPC = ${brl(cfg.vpc)}`;
+  } else {
+    bannerEl.style.display = 'none';
+  }
+
+  // Tabela
+  renderTabela(calc, cfg, p);
+
+  // Resumo
+  renderResumo(calc, mens);
+
+  // Action buttons
+  const btnAddGuest  = document.getElementById('btnAddGuest');
+  const btnConfirmar = document.getElementById('btnConfirmar');
+  const actionRow    = document.getElementById('actionRow');
+
+  if (cfg.confirmado) {
+    actionRow.innerHTML = `
+      <button class="btn btn-confirmed" onclick="desfazerConfirmacao(${p})">
+        ✓ Confirmado — Clique para alterar
+      </button>`;
+  } else {
+    // Caso exceção: todos os créditos ofertados estão travados (credLivres = 0)
+    // mas a mensalidade global ainda não foi ajustada para este período.
+    const todasTravadas = calc.credLivres === 0 && calc.credTravado > 0 && !calc.fechado;
+    const ajusteBtn = todasTravadas
+      ? `<button class="btn btn-outline" style="border-color:var(--gold);color:var(--gold)"
+           onclick="ajustarMensalidadeAoCalculo()">
+           ✦ Ajustar mensalidade ao período (${brl(calc.totalCalc)})
+         </button>`
+      : '';
+
+    actionRow.innerHTML = `
+      <button class="btn btn-outline" id="btnAddGuest" onclick="openModalGuest()">+ Usar disciplina de outro período</button>
+      ${ajusteBtn}
+      <button class="btn btn-confirm" id="btnConfirmar" ${calc.fechado ? '' : 'disabled'} onclick="openModalConfirm()">
+        Salvar e Confirmar VPC do Período
+      </button>`;
+  }
+
+  // Empréstimos e histórico
+  renderEmprestimos();
+  renderHistorico();
+  checkTodosPeriodosConfirmados();
+}
+
+function renderTabela(calc, cfg, p) {
+  const tbody = document.getElementById('tbodyDiscs');
+  const tfoot = document.getElementById('tfootTotal');
+  tbody.innerHTML = '';
+
+  calc.disciplinas.forEach(d => {
+    const tr = document.createElement('tr');
+
+    // Row class
+    if (!d.ofertada)   tr.className = 'row-inactive';
+    else if (d.isLocked) tr.className = 'row-locked';
+    else if (d.isGuest)  tr.className = 'row-guest';
+
+    // Toggle — desabilitado para: período confirmado ou disciplina travada
+    // Permitimos desativar mesmo se for convidada (especialmente em Eletivas)
+    const toggleDisabled = cfg.confirmado || (d.isLocked && !d.isGuest); 
+    const toggleChecked  = d.ofertada ? 'checked' : '';
+    const toggleDiv      = toggleDisabled
+      ? `<label class="toggle disabled"><input type="checkbox" ${toggleChecked} disabled><div class="toggle-track"></div><div class="toggle-knob"></div></label>`
+      : `<label class="toggle"><input type="checkbox" ${toggleChecked} onchange="toggleDisc('${d.cod}',${p},this.checked)"><div class="toggle-track"></div><div class="toggle-knob"></div></label>`;
+
+    // Name cell
+    let nameCell = `<div class="disc-name">${d.nome}</div><div class="disc-code">${d.cod} · ${d.cred_m} crédito${d.cred_m>1?'s':''}</div>`;
+    if (!d.ofertada) {
+      nameCell += `<span class="tag tag-inactive">Não ofertada</span>`;
+    } else if (d.isLocked) {
+      nameCell += `<span class="tag tag-locked">🔒 VPC travado pelo ${ordinal(d.lockedPor)} Período</span>`;
+    } else if (d.isGuest) {
+      const origem = d.isCrossCourse
+        ? `${d.cursoOrigem} — ${ordinal(d.periodoOrigem) === 'Eletivas / Outros Cursos' ? 'Eletivas' : ordinal(d.periodoOrigem) + ' Período'}`
+        : `${ordinal(d.periodoOrigem)} Período`;
+      nameCell += `<span class="tag tag-guest">🔀 De ${origem}</span>`;
+    }
+
+    // VPC cell
+    let vpcCell = '—';
+    if (d.ofertada) {
+      if (d.vpcCalc === 0 && !d.isLocked) {
+        vpcCell = `<span style="color:var(--text3)">—</span>`;
+      } else {
+        vpcCell = `<span class="${d.isLocked ? 'vpc-value' : ''}">${brl(d.vpcCalc)}</span>`;
+      }
+    }
+
+    // Total cell — sempre vpc_arredondado × créditos
+    const totalCell = d.ofertada ? brl(d.vpcCalc * d.cred_m) : brl(0);
+
+    // Action cell — X aparece para qualquer convidada enquanto período não confirmado
+    let actionCell = '';
+    if (!cfg.confirmado && d.isGuest) {
+      actionCell = `<button class="btn-remove-guest" title="Remover" onclick="removerConvidada('${d.cod}',${p})">✕</button>`;
+    }
+
+    tr.innerHTML = `
+      <td>${toggleDiv}</td>
+      <td>${nameCell}</td>
+      <td class="right">${d.ch ?? '—'}</td>
+      <td class="right">${d.cred_m}</td>
+      <td class="right">${vpcCell}</td>
+      <td class="right">${totalCell}</td>
+      <td style="text-align:center">${actionCell}</td>`;
+
+    tbody.appendChild(tr);
+  });
+
+  // Footer
+  const ofertadasF = calc.disciplinas.filter(d => d.ofertada);
+  const totalCH    = ofertadasF.reduce((s, d) => s + (d.ch || 0), 0);
+  tfoot.innerHTML = `
+    <tr style="background:var(--surface); font-weight:700; border-top:2px solid var(--border)">
+      <td>&nbsp;</td>
+      <td style="color:var(--text3); text-transform:uppercase; font-size:11px; vertical-align:middle; text-align:left;">TOTAL DO PERÍODO</td>
+      <td class="right">&nbsp;</td>
+      <td class="right"><span class="tag tag-guest">${calc.credTotal} cred.</span></td>
+      <td class="right">&nbsp;</td>
+      <td class="right" style="color:var(--brand-primary)">${brl(calc.totalCalc)}</td>
+      <td>&nbsp;</td>
+    </tr>`;
+}
+
+function renderResumo(calc, mens) {
+  const pct = Math.min(100, (calc.totalCalc / mens) * 100);
+  const rows = [
+    ['Mensalidade definida:', brl(mens), ''],
+    ['Créditos ofertados:',   calc.credTotal + ' créditos', ''],
+    null,
+    ['Créditos travados:',    calc.credTravado + ' créditos', ''],
+    ['Valor travado:',        brl(calc.valTravado), ''],
+    null,
+    ['Créditos livres:',      calc.credLivres + ' créditos', ''],
+    ['VPC calculado:',        brl(calc.vpc), 'resumo-val-accent'],
+    null,
+    ['Total calculado:',      brl(calc.totalCalc), calc.fechado ? 'resumo-val-success' : 'resumo-val-danger'],
+    ['Diferença:',            calc.fechado ? '—' : brl(calc.delta), calc.fechado ? '' : 'resumo-val-danger'],
+  ];
+
+  let html = '';
+  rows.forEach(r => {
+    if (!r) {
+      html += `<tr class="resumo-divider"><td colspan="2" style="padding-top:6px"></td></tr>`;
+    } else {
+      html += `<tr>
+        <td class="resumo-label">${r[0]}</td>
+        <td class="${r[2]}" style="text-align:right;font-family:var(--mono)">${r[1]}</td>
+      </tr>`;
+    }
+  });
+  document.getElementById('resumoTable').innerHTML = html;
+
+  document.getElementById('progressPct').textContent = pct.toFixed(1) + '%';
+  const fill = document.getElementById('progressFill');
+  fill.style.width = pct + '%';
+  fill.className = 'progress-fill' + (calc.fechado ? ' full' : '');
+}
+
+function renderEmprestimos() {
+  const el = document.getElementById('emprestimosList');
+  const items = Object.values(STATE.emprestimos);
+  if (items.length === 0) {
+    el.innerHTML = '<div class="emp-empty">Nenhum empréstimo ativo.</div>';
+    return;
+  }
+  el.innerHTML = items.map(emp => {
+    const cfgUsou = getConfigPeriodo(emp.periodoUsou);
+    const canUndo = !cfgUsou.confirmado;
+    const afetados = (emp.periodosAfetados || []);
+    const tbm = afetados.length > 0
+      ? `<span style="font-size:10px;color:var(--text3)"> · também em: ${afetados.map(p => 'P'+p).join(', ')}</span>` : '';
+    return `
+    <div class="emprestimo-item">
+      <div class="emp-name">${emp.nome}${tbm}</div>
+      <span class="emp-route">P${emp.periodoOrigem}→P${emp.periodoUsou}</span>
+      <span class="emp-vpc">🔒 ${brl(emp.vpc)}/créd.</span>
+      ${canUndo ? `<button class="btn-danger-sm" onclick="desfazerEmprestimo('${emp.cod}')">Desfazer</button>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderHistorico() {
+  const el = document.getElementById('historicoList');
+  if (STATE.historico.length === 0) {
+    el.innerHTML = '<div class="hist-empty">Nenhuma operação registrada.</div>';
+    return;
+  }
+  el.innerHTML = STATE.historico.slice(0, 20).map(h => {
+    const ts = new Date(h.ts).toLocaleString('pt-BR');
+    let txt = '';
+    if (h.tipo === 'CONFIRMACAO') {
+      txt = `✓ ${ordinal(h.periodo)} Período confirmado · VPC ${brl(h.vpc)}`;
+      if (h.convidadas.length > 0) txt += ` · ${h.convidadas.length} disciplina(s) travada(s)`;
+    } else if (h.tipo === 'DESFAZER') {
+      txt = `↩ Confirmação do ${ordinal(h.periodo)} Período desfeita`;
+    } else if (h.tipo === 'DESFAZER_EMPRESTIMO') {
+      txt = `↩ Empréstimo de ${h.nome} (P${h.periodoOrigem}→P${h.periodoUsou}) desfeito`;
+    }
+    return `<div class="hist-item">${txt}<br><span class="hist-ts">${ts}</span></div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────
+// AÇÕES DO USUÁRIO
+// ─────────────────────────────────────────────
+function toggleDisc(cod, periodoNum, checked) {
+  const cfg = getConfigPeriodo(periodoNum);
+  if (checked) {
+    cfg.naoOfertadas = cfg.naoOfertadas.filter(c => c !== cod);
+  } else {
+    if (!cfg.naoOfertadas.includes(cod)) cfg.naoOfertadas.push(cod);
+  }
+  saveState();
+  render();
+}
+
+function removerConvidada(cod, periodoNum) {
+  const cfg = getConfigPeriodo(periodoNum);
+  cfg.convidadas = cfg.convidadas.filter(c => c !== cod);
+  saveState();
+  render();
+}
+
+function adicionarConvidada(cod, periodoNum) {
+  const cfg = getConfigPeriodo(periodoNum);
+  if (!cfg.convidadas.includes(cod)) cfg.convidadas.push(cod);
+  saveState();
+  closeModalGuest();
+  render();
+}
+
+// ─────────────────────────────────────────────
+// MODAL: USAR DISCIPLINA DE OUTRO PERÍODO
+// ─────────────────────────────────────────────
+function openModalGuest() {
+  const p   = STATE.currentPeriodo;
+  const cfg = getConfigPeriodo(p);
+  const body = document.getElementById('modalGuestBody');
+  let html = '';
+
+  // Quando estamos no Período 0 (Eletivas), mostrar disciplinas de outros cursos
+  // Caso contrário, mostrar apenas outros períodos do curso atual
+  const isElectivesPeriod = (p === 0);
+
+  if (isElectivesPeriod) {
+    // Cross-course: mostrar todos os períodos de todos os outros cursos
+    CURSOS.forEach((curso, cidx) => {
+      if (curso.codigo === MATRIZ.codigo) return; // pula o curso atual
+      const periodosOrdenados = Object.keys(curso.periodos).map(Number)
+        .sort((a, b) => { if (a === 0) return 1; if (b === 0) return -1; return a - b; });
+
+      periodosOrdenados.forEach(per => {
+        const discs = curso.periodos[per];
+        if (!discs || discs.length === 0) return;
+        html += `<div class="modal-period-group">
+          <div class="modal-period-title">${curso.curso} — ${getPeriodName(per, curso)}</div>`;
+        html += renderModalDiscs(discs, p, cfg, per, true); // cross-course = true
+        html += `</div>`;
+      });
+    });
+  } else {
+    // Mesmo curso, outros períodos
+    const periodosOrdenados = Object.keys(MATRIZ.periodos).map(Number)
+      .sort((a, b) => { if (a === 0) return 1; if (b === 0) return -1; return a - b; });
+
+    periodosOrdenados.forEach(per => {
+      if (per === p) return;
+      const discs = MATRIZ.periodos[per];
+      if (!discs || discs.length === 0) return;
+      html += `<div class="modal-period-group">
+        <div class="modal-period-title">${getPeriodName(per)}</div>`;
+      html += renderModalDiscs(discs, p, cfg, per);
+      html += `</div>`;
+    });
+  }
+
+  if (!html) html = `<div style="color:var(--text3);font-size:13px;text-align:center;padding:20px">Nenhuma disciplina disponível.</div>`;
+
+  body.innerHTML = `<div class="modal-search">
+    <input type="text" id="modalSearchInput" placeholder="Buscar por nome ou código..." oninput="filtrarModalDiscs(this.value)">
+  </div>` + html;
+
+  document.getElementById('modalGuest').classList.add('open');
+  document.getElementById('modalSearchInput').focus();
+}
+
+function filtrarModalDiscs(query) {
+  const q = query.trim().toLowerCase();
+  const grupos = document.querySelectorAll('#modalGuestBody .modal-period-group');
+  grupos.forEach(grupo => {
+    let visiveis = 0;
+    grupo.querySelectorAll('.modal-disc-item').forEach(item => {
+      const nome = item.querySelector('.modal-disc-name')?.textContent.toLowerCase() || '';
+      const cod  = item.querySelector('.modal-disc-code')?.textContent.toLowerCase() || '';
+      const match = !q || nome.includes(q) || cod.includes(q);
+      item.classList.toggle('hidden', !match);
+      if (match) visiveis++;
+    });
+    grupo.style.display = visiveis === 0 ? 'none' : '';
+  });
+}
+
+function renderModalDiscs(discs, p, cfg, per, isCrossCourse = false) {
+  let html = '';
+  discs.forEach(d => {
+    const emprestimo   = STATE.emprestimos[d.cod];
+    const jaAdicionada = cfg.convidadas.includes(d.cod);
+    const eNativa      = (MATRIZ.periodos[p] || []).find(nd => nd.cod === d.cod);
+    // Cross-course: não usa STATE.periodos do curso atual para checar lock de origem
+    const origemCfg    = !isCrossCourse ? STATE.periodos[per] : null;
+    const origemConfirmada = !emprestimo && origemCfg?.confirmado;
+
+    let badgeHtml = '';
+    let rowClass  = 'available';
+    let clickAttr = `onclick="adicionarConvidada('${d.cod}',${p})"`;
+
+    if (jaAdicionada || eNativa) {
+      badgeHtml = `<span class="modal-disc-badge badge-added">Já adicionada</span>`;
+      rowClass  = 'already-added';
+      clickAttr = '';
+    } else if (emprestimo) {
+      const afetados = (emprestimo.periodosAfetados || []);
+      const tbm = afetados.length > 0 ? ` — também em: ${afetados.map(x => 'P'+x).join(', ')}` : '';
+      badgeHtml = `<span class="modal-disc-badge badge-locked-emp">🔒 VPC do P${emprestimo.periodoUsou} · ${brl(emprestimo.vpc)}/créd.${tbm}</span>`;
+    } else if (origemConfirmada) {
+      badgeHtml = `<span class="modal-disc-badge badge-locked-emp">🔒 VPC do ${ordinal(per)} Período · ${brl(origemCfg.vpc)}/créd.</span>`;
+    } else {
+      badgeHtml = `<span class="modal-disc-badge badge-available">✦ VPC será definido por este período</span>`;
+    }
+
+    html += `
+    <div class="modal-disc-item ${rowClass}" ${clickAttr}>
+      <div class="modal-disc-info">
+        <div class="modal-disc-name">${d.nome}</div>
+        <div class="modal-disc-code">${d.cod} · ${d.cred_m} crédito${d.cred_m>1?'s':''}</div>
+      </div>
+      ${badgeHtml}
+    </div>`;
+  });
+  return html;
+}
+
+function closeModalGuest() {
+  document.getElementById('modalGuest').classList.remove('open');
+}
+
+// ─────────────────────────────────────────────
+// MODAL: CONFIRMAR VPC
+// ─────────────────────────────────────────────
+function openModalConfirm() {
+  const p    = STATE.currentPeriodo;
+  const mens = getMensalidadePeriodo(p);
+  const calc = calcularPeriodo(p, mens);
+  const cfg  = getConfigPeriodo(p);
+
+  const periodoLabel = p === 0 ? 'Eletivas / Outros Cursos' : `${ordinal(p)} Período`;
+  document.getElementById('modalConfirmTitle').textContent = `Confirmar VPC — ${periodoLabel}`;
+
+  const ofertadas = calc.disciplinas.filter(d => d.ofertada);
+  const convidadas = calc.disciplinas.filter(d => d.ofertada && d.isGuest);
+
+  // Apenas convidadas que ainda não têm VPC travado (serão travadas agora)
+  const convidadasNovas = convidadas.filter(d => !d.isLocked);
+
+  let warnHtml = '';
+  if (convidadasNovas.length > 0) {
+    warnHtml = `<div class="confirm-warn">
+      ⚠ Após confirmar, ${convidadasNovas.map(d => {
+        const origem = d.isCrossCourse ? d.cursoOrigem : `${ordinal(d.periodoOrigem)} Período`;
+        return `<strong>${d.nome}</strong> (${origem}) terá VPC travado em ${brl(calc.vpc)}.`;
+      }).join(' ')}
+    </div>`;
+  }
+
+  let guestList = '';
+  if (convidadas.length > 0) {
+    guestList = `<div class="confirm-guest-list">
+      ${convidadas.map(d => {
+        const origem = d.isCrossCourse
+          ? `${d.cursoOrigem} — ${ordinal(d.periodoOrigem)}`
+          : `${ordinal(d.periodoOrigem)} Período`;
+        const lockInfo = d.isLocked ? ` <span style="color:var(--danger);font-size:10px">(VPC já travado: ${brl(d.lockedVpc)})</span>` : '';
+        return `<div class="confirm-guest-item">• <strong>${d.nome}</strong> (${d.cod}) — de ${origem}${lockInfo}</div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  document.getElementById('modalConfirmBody').innerHTML = `
+    <div class="confirm-section">
+      <div class="confirm-row"><span>VPC a confirmar:</span><span>${brl(calc.vpc)}</span></div>
+      <div class="confirm-row"><span>Disciplinas ofertadas:</span><span>${calc.credTotal} créditos (${ofertadas.length} disc.)</span></div>
+      <div class="confirm-row"><span>Total calculado:</span><span>${brl(calc.totalCalc)}</span></div>
+      ${convidadas.length > 0 ? `
+      <div class="confirm-divider"></div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:6px">Disciplinas convidadas que serão travadas:</div>
+      ${guestList}` : ''}
+    </div>
+    ${warnHtml}`;
+
+  document.getElementById('modalConfirm').classList.add('open');
+}
+
+function closeModalConfirm() {
+  document.getElementById('modalConfirm').classList.remove('open');
+}
+
+function executarConfirmacao() {
+  const p    = STATE.currentPeriodo;
+  const mens = getMensalidadePeriodo(p);
+  const calc = calcularPeriodo(p, mens);
+  confirmarVPC(p, calc.vpc);
+  closeModalConfirm();
+  render();
+}
+
+// ─────────────────────────────────────────────
+// MENSALIDADE INPUT
+// ─────────────────────────────────────────────
+document.getElementById('inputMensalidade').addEventListener('change', function() {
+  // Remove símbolo, espaços e pontos de milhar; troca vírgula decimal por ponto
+  const raw = this.value.replace(/[^\d,.]/g, '').replace(/\./g, '').replace(',', '.');
+  const val = parseFloat(raw);
+  if (!isNaN(val) && val > 0) {
+    const p   = STATE.currentPeriodo;
+    const cfg = getConfigPeriodo(p);
+    cfg.mensalidadeOverride = val;
+    saveState();
+  }
+  render();
+});
+
+document.getElementById('inputMensalidade').addEventListener('blur', function() {
+  render();
+});
+
+// ─────────────────────────────────────────────
+// EXPORTAÇÃO
+// ─────────────────────────────────────────────
+
+// Monta os dados de todos os períodos do curso atual para exportação
+function buildExportData() {
+  const periodos = Object.keys(MATRIZ.periodos).map(Number)
+    .sort((a, b) => { if (a === 0) return 1; if (b === 0) return -1; return a - b; });
+
+  return periodos.map(p => {
+    const mens = getMensalidadePeriodo(p);
+    const calc = calcularPeriodo(p, mens);
+    const cfg  = getConfigPeriodo(p);
+    return { p, mens, calc, cfg };
+  });
+}
+
+function exportXLSX() {
+  if (typeof XLSX === 'undefined') { alert('Biblioteca XLSX não carregada. Verifique a conexão.'); return; }
+
+  const wb = XLSX.utils.book_new();
+  const data = buildExportData();
+
+  // ── Aba 1: Todos os períodos ──
+  const rows = [
+    ['Período', 'Código', 'Disciplina', 'C.H.', 'Créd.', 'Tipo', 'Val./Créd.', 'Total', 'Status VPC']
+  ];
+
+  data.forEach(({ p, mens, calc, cfg }) => {
+    const label = p === 0 ? 'Eletivas' : `${p}º Período`;
+    calc.disciplinas.forEach(d => {
+      const tipo   = !d.ofertada ? 'Não ofertada' : d.isLocked ? 'Travada' : d.isGuest ? 'Convidada' : 'Nativa';
+      const vpc    = d.ofertada ? parseFloat((d.vpcCalc || 0).toFixed(2)) : 0;
+      const total  = d.ofertada ? parseFloat((d.vpcCalc * d.cred_m || 0).toFixed(2)) : 0;
+      const status = d.isLocked ? `Travado pelo P${d.lockedPor}` : cfg.confirmado ? 'Confirmado' : '';
+      rows.push([label, d.cod, d.nome, d.ch, d.cred_m, tipo, vpc, total, status]);
+    });
+    // Linha de totais do período
+    rows.push([label, '', 'TOTAL DO PERÍODO', '', calc.credTotal, '', '', parseFloat(calc.totalCalc.toFixed(2)), calc.fechado ? 'FECHADO' : 'ABERTO']);
+    rows.push([]); // linha em branco entre períodos
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+
+  // Larguras das colunas
+  ws['!cols'] = [
+    { wch: 14 }, { wch: 10 }, { wch: 45 }, { wch: 6 },
+    { wch: 6  }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 18 }
+  ];
+
+  // Estilo de cabeçalho (SheetJS community não suporta estilo, mas podemos usar formato)
+  XLSX.utils.book_append_sheet(wb, ws, 'Períodos');
+
+  // ── Aba 2: Empréstimos ativos ──
+  const empRows = [
+    ['Código', 'Disciplina', 'Créditos', 'Período Origem', 'VPC Definido por', 'VPC (R$)', 'Também em']
+  ];
+  Object.values(STATE.emprestimos).forEach(emp => {
+    empRows.push([
+      emp.cod,
+      emp.nome,
+      emp.cred_m,
+      emp.periodoOrigem === 0 ? 'Eletivas' : `${emp.periodoOrigem}º Período`,
+      `${emp.periodoUsou}º Período`,
+      parseFloat(emp.vpc.toFixed(2)),
+      (emp.periodosAfetados || []).map(p => `P${p}`).join(', ')
+    ]);
+  });
+  const wsEmp = XLSX.utils.aoa_to_sheet(empRows);
+  wsEmp['!cols'] = [{ wch:10},{wch:45},{wch:8},{wch:14},{wch:16},{wch:12},{wch:20}];
+  XLSX.utils.book_append_sheet(wb, wsEmp, 'Empréstimos');
+
+  const filename = `GestaoCreditos_${MATRIZ.curso.replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb, filename);
+}
+
+function exportPDF() {
+  const data = buildExportData();
+  const el   = document.getElementById('print-all-periods');
+
+  document.getElementById('print-title').textContent =
+    `Gestão de Créditos — ${MATRIZ.curso}`;
+  document.getElementById('print-subtitle').textContent =
+    `Matriz ${MATRIZ.codigo.replace('_','').replace('-','/')} · Mensalidade R$ ${MATRIZ.mensalidade.toLocaleString('pt-BR',{minimumFractionDigits:2})} · Gerado em ${new Date().toLocaleString('pt-BR')}`;
+
+  el.innerHTML = data.map(({ p, mens, calc, cfg }) => {
+    const label = p === 0 ? 'Eletivas / Outros Cursos' : `${p}º Período`;
+    const statusCls = calc.fechado ? 'print-vpc-fechado' : 'print-vpc-aberto';
+    const statusTxt = calc.fechado ? 'FECHADO' : 'ABERTO';
+
+    const linhas = calc.disciplinas.map(d => {
+      let rowCls = '';
+      if (!d.ofertada) rowCls = 'row-nao-ofertada';
+      else if (d.isLocked) rowCls = 'row-travada';
+      else if (d.isGuest)  rowCls = 'row-convidada';
+
+      const vpcTxt  = d.ofertada && d.vpcCalc ? `R$ ${d.vpcCalc.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}` : '—';
+      const totalTxt = d.ofertada ? `R$ ${(d.vpcCalc*d.cred_m).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}` : 'R$ 0,00';
+      const lockInfo = d.isLocked ? ` 🔒 P${d.lockedPor}` : d.isGuest ? ' 🔀' : '';
+
+      return `<tr class="${rowCls}">
+        <td>${d.cod}</td>
+        <td>${d.nome}${lockInfo}</td>
+        <td class="r">${d.ch}</td>
+        <td class="r">${d.cred_m}</td>
+        <td class="r">${vpcTxt}</td>
+        <td class="r">${totalTxt}</td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="print-period-section">
+      <div class="print-period-title">${label} &nbsp;·&nbsp; Mensalidade: R$ ${mens.toLocaleString('pt-BR',{minimumFractionDigits:2})} &nbsp;·&nbsp; VPC: R$ ${calc.vpc.toFixed(2)} &nbsp;·&nbsp; <span class="${statusCls}">${statusTxt}</span></div>
+      <table class="print-table">
+        <thead><tr>
+          <th>Código</th><th>Disciplina</th><th class="r">C.H.</th>
+          <th class="r">Créd.</th><th class="r">Val./Créd.</th><th class="r">Total</th>
+        </tr></thead>
+        <tbody>${linhas}</tbody>
+        <tfoot><tr class="row-total">
+          <td colspan="3">TOTAL DO PERÍODO</td>
+          <td class="r">${calc.credTotal}</td>
+          <td></td>
+          <td class="r">R$ ${calc.totalCalc.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+        </tr></tfoot>
+      </table>
+    </div>`;
+  }).join('');
+
+  window.print();
+}
+
+// ─────────────────────────────────────────────
+// SELETOR DE PERÍODO
+// ─────────────────────────────────────────────
+document.getElementById('selPeriodo').addEventListener('change', function() {
+  STATE.currentPeriodo = parseInt(this.value);
+  render();
+});
+
+// Fechar modais ao clicar fora
+document.getElementById('modalGuest').addEventListener('click', function(e) {
+  if (e.target === this) closeModalGuest();
+});
+document.getElementById('modalConfirm').addEventListener('click', function(e) {
+  if (e.target === this) closeModalConfirm();
+});
+document.getElementById('modalIntegracaoRM').addEventListener('click', function(e) {
+  if (e.target === this) fecharModalIntegracao();
+});
+document.getElementById('modalResultRM').addEventListener('click', function(e) {
+  if (e.target === this) fecharModalResultRM();
+});
+
+// ─────────────────────────────────────────────
+// RESUMO GERAL E INTEGRAÇÃO RM
+// ─────────────────────────────────────────────
+function checkTodosPeriodosConfirmados() {
+  if (!MATRIZ) return;
+  const periodos = Object.keys(MATRIZ.periodos).map(Number);
+  const todos = periodos.every(p => {
+    const cfg = getConfigPeriodo(p);
+    return cfg.confirmado;
+  });
+  
+  const fabResumo = document.getElementById('fabResumo');
+  const resumoLayout = document.getElementById('resumoGeralLayout');
+  if (fabResumo && resumoLayout) {
+    if (todos && resumoLayout.style.display !== 'block') {
+      fabResumo.style.display = 'flex';
+    } else {
+      fabResumo.style.display = 'none';
+    }
+  }
+}
+
+function abrirResumoGeral() {
+  window.scrollTo(0, 0); // Garante que a página comece do topo
+  document.querySelector('.main-layout').style.display = 'none';
+  document.querySelector('.topbar-period-selector').style.display = 'none';
+  document.getElementById('fabResumo').style.display = 'none';
+  document.getElementById('resumoGeralLayout').style.display = 'block';
+  document.getElementById('fabVoltar').style.display = 'flex';
+  
+  const content = document.getElementById('resumoContentBlocks');
+  const periodos = Object.keys(MATRIZ.periodos).map(Number)
+    .sort((a, b) => { if (a === 0) return 1; if (b === 0) return -1; return a - b; });
+
+  document.getElementById('resumoTitle').textContent = `Resumo Geral — ${MATRIZ.curso} (${MATRIZ.codigo.replace('_','').replace('-','/')})`;
+
+  let html = '';
+  periodos.forEach(p => {
+    const mens = getMensalidadePeriodo(p);
+    const calc = calcularPeriodo(p, mens);
+    const label = p === 0 ? 'Eletivas / Outros Cursos' : `${p}º Período`;
+    
+    // Gerar linhas da tabela pra este periódo
+    const linhas = calc.disciplinas.map(d => {
+      let rowCls = !d.ofertada ? 'row-inactive' : (d.isLocked ? 'row-locked' : (d.isGuest ? 'row-guest' : ''));
+      const vpcTxt = d.ofertada && d.vpcCalc !== undefined ? brl(d.vpcCalc) : '—';
+      const totTxt = d.ofertada ? brl(d.vpcCalc * d.cred_m) : '—';
+      const typeTxt = !d.ofertada ? 'Não Ofertada' : (d.isLocked ? `Travada (P${d.lockedPor})` : (d.isGuest ? `De P${d.periodoOrigem}` : 'Nativa'));
+      
+      return `
+        <tr class="${rowCls}">
+          <td>${d.cod}</td>
+          <td>${d.nome} <span style="font-size:10px;color:var(--text3);margin-left:6px">${typeTxt}</span></td>
+          <td class="right">${d.ch || '—'}</td>
+          <td class="right">${d.cred_m}</td>
+          <td class="right" style="color:var(--accent);font-weight:bold">${vpcTxt}</td>
+          <td class="right">${totTxt}</td>
+        </tr>
+      `;
+    }).join('');
+
+    html += `
+      <div class="block" style="padding:0; overflow:hidden;">
+        <div style="background:var(--surface); padding:10px 16px; border-bottom:1px solid var(--border); font-weight:600; color:var(--text)">
+          ${label} — Mensalidade Base: ${brl(mens)}
+        </div>
+        <div class="table-wrapper" style="margin-bottom:0">
+          <table>
+            <thead>
+              <tr><th>Cód.</th><th>Disciplina</th><th class="right">C.H.</th><th class="right">Créd.</th><th class="right">Valor/Crédito</th><th class="right">Custo Total</th></tr>
+            </thead>
+            <tbody>${linhas}</tbody>
+            <tfoot>
+              <tr style="background:var(--surface); font-weight:700; border-top:2px solid var(--border)">
+                <td style="color:var(--text3); text-transform:uppercase; font-size:11px; vertical-align:middle; text-align:left; padding-left:16px;">TOTAL DO PERÍODO</td>
+                <td>&nbsp;</td>
+                <td class="right">&nbsp;</td>
+                <td class="right" style="color:var(--text)">${calc.credTotal}</td>
+                <td class="right">&nbsp;</td>
+                <td class="right" style="color:var(--brand-primary)">${brl(calc.totalCalc)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    `;
+  });
+  
+  content.innerHTML = html;
+}
+
+function fecharResumoGeral() {
+  document.getElementById('resumoGeralLayout').style.display = 'none';
+  document.getElementById('fabVoltar').style.display = 'none';
+  document.querySelector('.main-layout').style.display = 'flex';
+  document.querySelector('.topbar-period-selector').style.display = 'flex';
+  checkTodosPeriodosConfirmados();
+  render();
+}
+
+function abrirModalIntegracao() {
+  const modal = document.getElementById('modalIntegracaoRM');
+  const repeatWarning = document.getElementById('modalRepeatWarning');
+  
+  if (STATE.dataIntegracao) {
+    repeatWarning.style.display = 'block';
+  } else {
+    repeatWarning.style.display = 'none';
+  }
+  
+  modal.classList.add('open');
+}
+
+function fecharModalIntegracao() {
+  document.getElementById('modalIntegracaoRM').classList.remove('open');
+}
+
+let PAYLOAD_ATUAL = [];
+
+function prepararIntegracao() {
+  // Montar payload deduplicado por coddisc
+  const payloadMap = new Map();
+  const periodos = Object.keys(MATRIZ.periodos).map(Number);
+  
+  periodos.forEach(p => {
+    const mens = getMensalidadePeriodo(p);
+    const calc = calcularPeriodo(p, mens);
+    
+    calc.disciplinas.forEach(d => {
+      if (d.ofertada && !payloadMap.has(d.cod)) {
+        payloadMap.set(d.cod, {
+          codcoligada: 1, 
+          codcurso: d.codcurso,
+          codhabilitacao: d.codhabilitacao,
+          codgrade: d.codgrade,
+          codperiodo: d.codperiodo,
+          coddisc: d.cod,
+          valorcredito: d.vpcCalc
+        });
+      }
+    });
+  });
+
+  PAYLOAD_ATUAL = Array.from(payloadMap.values());
+
+  console.log('--- PAYLOAD DE INTEGRAÇÃO RM (CONFERÊNCIA) ---');
+  console.log(PAYLOAD_ATUAL);
+  console.log('----------------------------------------------');
+  
+  abrirModalIntegracao();
+}
+
+async function executarIntegracaoRM() {
+  const btn = document.getElementById('btnExecutarRM');
+  const progressContainer = document.getElementById('progressRMContainer');
+  const progressText = document.getElementById('progressRMText');
+  const progressPct  = document.getElementById('progressRMPct');
+  const progressFill = document.getElementById('progressRMFill');
+
+  btn.disabled = true;
+  progressContainer.style.display = 'block';
+  
+  const total = PAYLOAD_ATUAL.length;
+  const batchSize = 10;
+  let processados = 0;
+
+  try {
+    for (let i = 0; i < total; i += batchSize) {
+      const batch = PAYLOAD_ATUAL.slice(i, i + batchSize);
+      const batchCount = batch.length;
+      
+      progressText.textContent = `Enviando disciplinas ${i + 1} a ${Math.min(i + batchSize, total)} de ${total}...`;
+      
+      const res = await fetch('/api/creditos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(batch)
+      });
+      
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Erro no lote de integração.');
+      }
+      
+      processados += batchCount;
+      const pct = Math.round((processados / total) * 100);
+      progressPct.textContent = pct + '%';
+      progressFill.style.width = pct + '%';
+    }
+
+    exibirResultadoRM(true, 'Todos os valores de crédito foram integrados com sucesso no TOTVS RM.');
+    STATE.dataIntegracao = new Date().toISOString();
+    saveState();
+    fecharModalIntegracao();
+    fecharResumoGeral();
+  } catch (err) {
+    exibirResultadoRM(false, err.message);
+  } finally {
+    btn.disabled = false;
+    progressContainer.style.display = 'none';
+    btn.textContent = 'Sim, Confirmar e Enviar';
+  }
+}
+
+function exibirResultadoRM(sucesso, msg) {
+  const modal = document.getElementById('modalResultRM');
+  const title = document.getElementById('modalResultTitle');
+  const icon  = document.getElementById('modalResultIcon');
+  const text  = document.getElementById('modalResultText');
+  
+  if (sucesso) {
+    title.textContent = 'Integração Concluída';
+    icon.textContent  = '✅';
+    text.innerHTML    = `<strong>Sucesso!</strong><br><br>${msg}`;
+  } else {
+    title.textContent = 'Falha na Integração';
+    icon.textContent  = '❌';
+    text.innerHTML    = `<span style="color:var(--danger)"><strong>Ocorreu um erro:</strong></span><br><br>${msg}`;
+  }
+  
+  modal.classList.add('open');
+}
+
+function fecharModalResultRM() {
+  document.getElementById('modalResultRM').classList.remove('open');
+}
+
+// ─────────────────────────────────────────────
+// INIT & SETUP SCREEN
+// ─────────────────────────────────────────────
+function voltarSetup() {
+  saveState();
+  const setupScreen = document.getElementById('setupScreen');
+  // Reseta os selects para o estado inicial
+  document.getElementById('setupSelCurso').value = '';
+  const setupSelMatriz = document.getElementById('setupSelMatriz');
+  setupSelMatriz.innerHTML = '<option value="" disabled selected>Selecione um curso primeiro</option>';
+  setupSelMatriz.disabled = true;
+  document.getElementById('btnIniciarApp').disabled = true;
+  setupScreen.style.display = 'flex';
+  setupScreen.style.opacity = '1';
+  document.querySelector('.topbar').style.display = 'none';
+  document.querySelector('.main-layout').style.display = 'none';
+}
+
+async function initSetupScreen() {
+  const setupScreen = document.getElementById('setupScreen');
+  setupScreen.style.display = 'flex';
+  setupScreen.style.opacity = '1';
+  document.querySelector('.topbar').style.display = 'none';
+  document.querySelector('.main-layout').style.display = 'none';
+
+
+  const setupSelPeriodo = document.getElementById('setupSelPeriodoLetivo');
+  const setupSelCurso   = document.getElementById('setupSelCurso');
+  const setupSelMatriz  = document.getElementById('setupSelMatriz');
+  const btnIniciar      = document.getElementById('btnIniciarApp');
+
+  // Reset inicial
+  setupSelPeriodo.innerHTML = '<option disabled selected>Carregando períodos...</option>';
+  setupSelCurso.innerHTML = '<option value="" disabled selected>Selecione um período primeiro</option>';
+  setupSelCurso.disabled = true;
+  setupSelMatriz.innerHTML = '<option value="" disabled selected>Selecione um curso primeiro</option>';
+  setupSelMatriz.disabled = true;
+  btnIniciar.disabled = true;
+
+  try {
+    const [periodos, salvos] = await Promise.all([
+      fetch('/api/cursos/periodos-letivos').then(r => r.json()),
+      fetch('/api/estado/check').then(r => r.json())
+    ]);
+
+    const SAVED_IDS = new Set(salvos);
+
+    setupSelPeriodo.innerHTML = '<option value="" disabled selected>Selecione o período letivo...</option>' +
+      periodos.map(p => `<option value="${p}">${p}</option>`).join('');
+
+    setupSelPeriodo.onchange = async function() {
+      const plet = this.value;
+      setupSelCurso.innerHTML = '<option disabled selected>Carregando cursos...</option>';
+      setupSelCurso.disabled = true;
+      setupSelMatriz.innerHTML = '<option value="" disabled selected>Selecione um curso primeiro</option>';
+      setupSelMatriz.disabled = true;
+      btnIniciar.disabled = true;
+
+      try {
+        CODPERLET_SELECIONADO = plet;
+        CURSOS = await fetch('/api/cursos?codperlet=' + encodeURIComponent(plet)).then(r => r.json());
+        
+        const nomesCurso = [...new Set(CURSOS.map(c => c.curso.trim()))];
+        setupSelCurso.innerHTML = '<option value="" disabled selected>Selecione um curso...</option>' +
+          nomesCurso.map(nome => {
+            const hasAnyData = CURSOS.some(c => c.curso.trim() === nome && SAVED_IDS.has(c.codigo));
+            const icon = hasAnyData ? ' ✏️' : '';
+            return `<option value="${nome}">${nome}${icon}</option>`;
+          }).join('');
+        
+        setupSelCurso.disabled = false;
+      } catch (err) {
+        console.error(err);
+        setupSelCurso.innerHTML = '<option disabled selected>Erro ao carregar cursos</option>';
+      }
+    };
+
+    setupSelCurso.onchange = function() {
+      const nomeSelecionado = this.value;
+      const matrizes = CURSOS
+        .map((c, i) => ({ ...c, idx: i }))
+        .filter(c => c.curso.trim() === nomeSelecionado);
+
+      setupSelMatriz.innerHTML = '<option value="" disabled selected>Selecione a matriz...</option>' +
+        matrizes.map(c => {
+          const icon = SAVED_IDS.has(c.codigo) ? ' 💾' : '';
+          const nomeMatriz = c.matriz || ('Matriz ' + c.codigo.split('_').slice(1).join('_').replace('-', '/'));
+          return `<option value="${c.idx}">${nomeMatriz}${icon}</option>`;
+        }).join('');
+
+      setupSelMatriz.disabled = false;
+      btnIniciar.disabled = true;
+    };
+  } catch (e) {
+    console.error(e);
+    setupSelPeriodo.innerHTML = '<option disabled selected>Erro ao carregar períodos</option>';
+  }
+
+  setupSelMatriz.addEventListener('change', () => btnIniciar.disabled = false);
+}
+
+async function iniciarSistema() {
+  const cursoIdx = parseInt(document.getElementById('setupSelMatriz').value);
+
+  MATRIZ = CURSOS[cursoIdx];
+  STATE.currentCursoIdx = cursoIdx;
+
+  // log no servidor apenas quando o usuário abre uma grade específica
+  fetch(`/api/cursos/debug?codperlet=${encodeURIComponent(CODPERLET_SELECIONADO)}&codigo=${encodeURIComponent(MATRIZ.codigo)}`, { method: 'POST' }).catch(() => {});
+
+  await loadState();
+  populateCursoSelector();
+  populatePeriodoSelector(); 
+
+  document.getElementById('selCurso').value = cursoIdx;
+
+  render();
+
+  const setupScreen = document.getElementById('setupScreen');
+  setupScreen.style.opacity = '0';
+  setTimeout(() => {
+    setupScreen.style.display = 'none';
+    document.querySelector('.topbar').style.display = 'flex';
+    document.querySelector('.main-layout').style.display = 'flex';
+  }, 300);
+}
+
+// ─────────────────────────────────────────────
+// AUTENTICAÇÃO E SEGURANÇA (NOVO)
+// ─────────────────────────────────────────────
+const AUTH = {
+  token: localStorage.getItem('gc_token'),
+  username: localStorage.getItem('gc_username')
+};
+
+// Interceptor de Fetch para injetar o JWT automaticamente
+const originalFetch = window.fetch;
+window.fetch = async function() {
+  let [resource, config] = arguments;
+  if (AUTH.token && resource.toString().startsWith('/api/')) {
+    if (!config) config = {};
+    if (!config.headers) config.headers = {};
+    config.headers['Authorization'] = `Bearer ${AUTH.token}`;
+  }
+  
+  const response = await originalFetch.apply(this, [resource, config]);
+  
+  // Tratamento global de 401 (Não autorizado)
+  if (response.status === 401 && !resource.toString().includes('/api/login')) {
+    logout();
+  }
+  
+  return response;
+};
+
+async function handleLogin() {
+  const userEl = document.getElementById('authUsername');
+  const passEl = document.getElementById('authPassword');
+  const errorEl = document.getElementById('authError');
+  const loadEl = document.getElementById('authLoading');
+  const btnEl = document.getElementById('btnEntrar');
+
+  const username = userEl.value.trim();
+  const password = passEl.value;
+
+  if (!username || !password) return;
+
+  errorEl.style.display = 'none';
+  loadEl.style.display = 'block';
+  btnEl.disabled = true;
+
+  try {
+    const res = await originalFetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      AUTH.token = data.token;
+      AUTH.username = data.username;
+      // Usar SESSION storage para deslogar ao fechar a aba
+      sessionStorage.setItem('gc_token', data.token);
+      sessionStorage.setItem('gc_username', data.username);
+
+      document.getElementById('displayUserName').textContent = AUTH.username;
+
+      const authScreen = document.getElementById('authScreen');
+      authScreen.style.opacity = '0';
+      setTimeout(() => {
+        authScreen.style.display = 'none';
+        document.querySelector('.topbar').style.display = 'flex';
+        resetInactivityTimer();
+        initSetupScreen();
+      }, 300);
+    } else {
+      passEl.value = '';
+      if (res.status === 503) {
+        errorEl.innerHTML = '⚠️ <strong>Serviço temporariamente indisponível.</strong><br>O servidor TOTVS RM está sem licenças disponíveis no momento. Aguarde alguns instantes e tente novamente.';
+      } else if (res.status === 401) {
+        errorEl.textContent = 'Usuário ou senha incorretos. Verifique suas credenciais e tente novamente.';
+      } else {
+        errorEl.textContent = data.error || 'Erro ao entrar. Tente novamente.';
+      }
+      errorEl.style.display = 'block';
+      passEl.focus();
+    }
+  } catch (e) {
+    passEl.value = '';
+    errorEl.textContent = 'Erro de conexão com o servidor. Verifique sua rede e tente novamente.';
+    errorEl.style.display = 'block';
+    passEl.focus();
+  } finally {
+    loadEl.style.display = 'none';
+    btnEl.disabled = false;
+  }
+}
+
+function logout() {
+  sessionStorage.removeItem('gc_token');
+  sessionStorage.removeItem('gc_username');
+  localStorage.removeItem('gc_token'); // Limpar antigos também
+  localStorage.removeItem('gc_username');
+  location.reload();
+}
+
+function checkAuthOnLoad() {
+  const authScreen = document.getElementById('authScreen');
+  // Tentar pegar da sessão primeiro, depois do local (compatibilidade)
+  const sToken = sessionStorage.getItem('gc_token') || localStorage.getItem('gc_token');
+  const sUser  = sessionStorage.getItem('gc_username') || localStorage.getItem('gc_username');
+  
+  if (sToken && sUser) {
+    AUTH.token = sToken;
+    AUTH.username = sUser;
+    authScreen.style.display = 'none';
+    document.getElementById('displayUserName').textContent = AUTH.username;
+    document.querySelector('.topbar').style.display = 'flex';
+    resetInactivityTimer();
+    initSetupScreen();
+  } else {
+    authScreen.style.display = 'flex';
+    document.querySelector('.topbar').style.display = 'none';
+    document.querySelector('.main-layout').style.display = 'none';
+    document.getElementById('setupScreen').style.display = 'none';
+  }
+}
+
+// Lógica de Auto-Logout por Inatividade (20 minutos)
+let inactivityTimer;
+function resetInactivityTimer() {
+  if (!AUTH.token) return;
+  clearTimeout(inactivityTimer);
+  inactivityTimer = setTimeout(() => {
+    console.log('Sessão expirada por inatividade');
+    logout();
+  }, 20 * 60 * 1000); // 20 minutos
+}
+
+// Monitorar atividade do usuário
+['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart'].forEach(evt => {
+  document.addEventListener(evt, resetInactivityTimer, true);
+});
+
+// Iniciar verificação
+checkAuthOnLoad();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+</body>
+</html>

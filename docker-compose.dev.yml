@@ -1,0 +1,29 @@
+services:
+  secretaria-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: secretaria-dev
+    working_dir: /app
+    volumes:
+      - .:/app                               # hot reload: código local montado no container
+      - ./data:/app/data                     # estado dos cursos persiste fora do container
+      - /app/Secretaria.Tests/bin            # oculta artefatos locais de teste do watcher
+      - /app/Secretaria.Tests/obj            # oculta artefatos locais de teste do watcher
+      - /app/tests/frontend/node_modules     # oculta node_modules do watcher
+    ports:
+      - "3001:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - DOTNET_USE_POLLING_FILE_WATCHER=1
+      - AppSettings__JwtSecret=${JWT_SECRET}
+      - AppSettings__DataDirectory=/app/data
+      - AppSettings__Totvs__Endpoint=${TOTVS_ENDPOINT}
+      - AppSettings__Database__Host=${DB_HOST}
+      - AppSettings__Database__Instance=${DB_INSTANCE}
+      - AppSettings__Database__Port=${DB_PORT}
+      - AppSettings__Database__Name=${DB_NAME}
+      - AppSettings__Database__User=${DB_USER}
+      - AppSettings__Database__Password=${DB_PASS}
+    restart: unless-stopped

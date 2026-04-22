@@ -1,0 +1,15 @@
+<Project>
+  <!--
+    Exclui os arquivos de teste da compilação e do file watcher da API.
+    O SDK do .NET inclui por padrão todos os *.cs em subpastas; como
+    Secretaria.Tests/ vive dentro do mesmo diretório raiz, sem esta
+    exclusão o Secretaria.Api.csproj tentaria compilar os testes.
+    O <Watch Remove> impede que dotnet watch varra a pasta de testes
+    (bin/obj do projeto de testes podem ter centenas de arquivos).
+  -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Secretaria.Api'">
+    <Compile Remove="Secretaria.Tests\**\*.cs" />
+    <Watch Remove="Secretaria.Tests\**\*" />
+    <Watch Remove="tests\**\*" />
+  </ItemGroup>
+</Project>

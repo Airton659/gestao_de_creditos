@@ -1,0 +1,40 @@
+# Build
+bin/
+obj/
+publish/
+
+# Segredos e ambiente — NUNCA commitar
+.env
+.env.local
+.env.production
+secrets.json
+*.user
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.suo
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Docker
+.dockerignore
+
+# Node / Playwright
+node_modules/
+tests/frontend/playwright-report/
+tests/frontend/test-results/
+coverage/
+
+# NuGet
+*.nupkg
