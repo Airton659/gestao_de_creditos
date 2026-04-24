@@ -1,8 +1,15 @@
-# Gestão de Créditos
+# 🎓 Gestão de Créditos
 
-[![CI - Testes + Build & Push](https://github.com/Airton659/gestao_de_creditos/actions/workflows/deploy.yml/badge.svg)](https://github.com/Airton659/gestao_de_creditos/actions/workflows/deploy.yml)
+![.NET](https://img.shields.io/badge/.NET%209-0f172a?style=for-the-badge&logo=dotnet&logoColor=a78bfa)
+![JavaScript](https://img.shields.io/badge/JavaScript-0f172a?style=for-the-badge&logo=javascript&logoColor=facc15)
+![SignalR](https://img.shields.io/badge/SignalR-0f172a?style=for-the-badge&logo=dotnet&logoColor=f472b6)
+![Docker](https://img.shields.io/badge/Docker-0f172a?style=for-the-badge&logo=docker&logoColor=38bdf8)
+![xUnit](https://img.shields.io/badge/xUnit-0f172a?style=for-the-badge&logo=dotnet&logoColor=4ade80)
+![Playwright](https://img.shields.io/badge/Playwright-0f172a?style=for-the-badge&logo=playwright&logoColor=4ade80)
 
-Plataforma web para gestão e distribuição proporcional do Valor Por Crédito (VPC) em matrizes curriculares, com integração a sistemas ERP educacionais via WebService SOAP.
+> Plataforma web para gestão e distribuição proporcional do Valor Por Crédito (VPC) em matrizes curriculares, com integração a sistemas ERP educacionais via WebService SOAP.
+
+> ⚠️ Este é o repositório público do projeto. A versão em produção roda em ambiente privado com integração ao ERP TOTVS e SQL Server institucionais.
 
 ---
 
@@ -66,13 +73,9 @@ gestao_de_creditos/
 
 ### Configuração
 
-Copie `.env.example` para `.env` e preencha com seus valores:
-
 ```bash
 cp .env.example .env
 ```
-
-Variáveis necessárias:
 
 | Variável | Descrição |
 |---|---|
@@ -95,7 +98,7 @@ docker compose -f docker-compose.dev.yml up
 dotnet run --project Secretaria.Api.csproj
 ```
 
-A aplicação estará disponível em `http://localhost:3001` (compose) ou `http://localhost:5000` (dotnet run).
+Disponível em `http://localhost:3001` (compose) ou `http://localhost:5000` (dotnet run).
 
 ---
 
@@ -152,12 +155,11 @@ O VPC é calculado em `calcularPeriodo(periodoNum, mensalidade)` dentro de `wwwr
 
 ## Deploy
 
-O workflow `deploy.yml` constrói e envia a imagem Docker para o GitHub Container Registry a cada push na `main`:
-
 ```bash
-# Subir em produção
 docker compose up -d
 ```
+
+O workflow `deploy.yml` constrói e envia a imagem Docker para o GitHub Container Registry a cada push na `main`.
 
 ---
 
